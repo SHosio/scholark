@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Scholark is a Claude Code plugin for HCI researchers. It provides research design skills and specialized agents. The plugin is independent of but designed to pair with [Scholark-1](https://github.com/SHosio/scholark-1), a separate MCP server for academic literature search.
 
-**Platform**: Claude Code plugin. Mostly declarative — markdown skill definitions and JSON config. One skill (`prose-tighten`) ships a small Python helper for the Flesch diagnostic; that helper has its own pytest suite under `skills/prose-tighten/scripts/`.
+**Platform**: Claude Code plugin. Mostly declarative — markdown skill definitions and JSON config. Three skills ship small Python helpers: `prose-tighten` (Flesch diagnostic via `textstat`), `analysis-plan` (power/sample-size calculator via `statsmodels`), and `citation-integrity` (citation extraction, coverage check, PDF conversion wrapper). The prose-tighten and analysis-plan helpers have pytest suites in their respective `scripts/` folders; run them with `python3 -m pytest` from those directories.
 
 ## Architecture
 
@@ -20,7 +20,7 @@ The `research-brainstorm` skill dispatches the two research agents in parallel a
 ### Eight Skills
 1. **research-brainstorm**: Coordinates the two research agents, produces ranked ideas with risk assessment
 2. **study-design**: Conversational study design formalization (IVs, DVs, design type, sampling, procedure)
-3. **analysis-plan**: Pre-registration-ready statistical analysis specification
+3. **analysis-plan**: Pre-registration-ready statistical analysis specification. Includes a priori power/sample-size computation via `scripts/power.py` (statsmodels, G*Power-compatible output; never computed in-head), data handling rules (exclusions, missing data, stopping rule), and an optional OSF-style pre-registration draft written to `.scholark/reports/analysis-plan/`
 4. **study-validator**: Completeness checklist with severity-rated gaps
 5. **literature-blind-spots**: Accepts .tex drafts (.md as fallback), searches for citation gaps, outputs HTML report
 6. **paper-review**: Pre-submission review against common rejection patterns at top HCI venues (CHI, CSCW, UIST, DIS, TOCHI, IJHCS)
@@ -32,7 +32,7 @@ Scholark-1 MCP is a separate install configured per-project. Skills that need it
 
 ### Sister project: Scholark-1
 
-[Scholark-1](https://github.com/SHosio/scholark-1) lives at `/Users/simohosio/Code/personal/scholark-1` on this machine. It is an MCP server (Python, FastMCP) that searches Semantic Scholar, OpenAlex, Crossref, Europe PMC, and PubMed in parallel and returns deduplicated paper metadata. Scholark (this plugin) and Scholark-1 are designed to work together but install separately. Important file to know: `scholark-1/server.py` defines the MCP tools and their `instructions` block — it is the canonical place where Scholark-1's behavioural rules live (citation integrity, session logging, etc.).
+[Scholark-1](https://github.com/SHosio/scholark-1) lives at `/Users/simohosio/Code/personal/scholark-1` on this machine. It is an MCP server (Python, FastMCP) that searches Semantic Scholar, OpenAlex, Crossref, and Europe PMC in parallel and returns deduplicated paper metadata (four databases; the Europe PMC integration lives in an internal module named `pubmed`, do not count it twice). Scholark (this plugin) and Scholark-1 are designed to work together but install separately. Important file to know: `scholark-1/server.py` defines the MCP tools and their `instructions` block — it is the canonical place where Scholark-1's behavioural rules live (citation integrity, session logging, etc.).
 
 ### Session log convention (reproducibility)
 

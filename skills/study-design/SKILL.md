@@ -71,7 +71,19 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 - Are you controlling for novelty effects? (exposure time, training period)
 
 ### 7. Participants
-- Target N and justification — encourage a priori power analysis (e.g., using G*Power). The user should base expected effect sizes on comparable published studies, not on Cohen's generic benchmarks, which are too coarse for HCI.
+
+**For quantitative strands:**
+- Target N and justification via a priori power analysis. Compute it with the bundled script (`/scholark:analysis-plan` documents it in full): `python3 <SKILL_BASE_DIR>/../analysis-plan/scripts/power.py --test independent-t --effect 0.5`. Never produce power numbers by in-head reasoning; if the script and G*Power are both unavailable, the number is omitted, not estimated.
+- Base expected effect sizes on comparable published studies, or on field-specific CHI distributions (Ortloff et al., 2025, "Small, Medium, Large? A Meta-Study of Effect Sizes at CHI"). Cohen's generic benchmarks are too coarse for HCI.
+- **Never power on a pilot study's effect size.** Pilot estimates are far too noisy and bias designs toward underpowering (Albers & Lakens, 2018). Pilots validate procedure, not effect sizes.
+- If N is fixed by resources, run a sensitivity analysis instead (what is the minimal detectable effect at this N?) and ask whether an effect that size is still worth studying.
+
+**For qualitative strands:**
+- Do NOT ask for a power analysis. Sample size is justified by **information power** (Malterud, Siersma & Guassora, 2016): fewer participants are needed when the aim is narrow, the sample is highly specific to the topic, theory backs the analysis, dialogue is strong, and the analysis is a deep case-style reading. Have the user argue their N along those five dimensions.
+- Saturation is an alternative rationale where it fits the method (grounded theory, codebook approaches). Note that Braun & Clarke explicitly reject saturation as a coherent stopping criterion for *reflexive* TA; for RTA, information power or a pragmatic, transparent rationale ("N interviews of ~60 minutes gave a dataset rich enough for the research question") is the defensible framing.
+- Either way, the justification is stated before data collection, not reverse-engineered afterwards.
+
+**For all studies:**
 - Recruitment strategy
 - Inclusion/exclusion criteria
 - Demographics to collect and report

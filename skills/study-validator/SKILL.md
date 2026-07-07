@@ -28,7 +28,7 @@ Review the conversation history (or a provided document) for the current study d
 ### Rigor
 - [ ] **Counterbalancing** — For within-subjects: scheme specified (Latin square, full, randomized). N compatible with scheme.
 - [ ] **Control/baseline condition** — What are participants compared against? Is it the right comparison?
-- [ ] **Sample size justification** — Power analysis or other rationale. Expected effect size source cited.
+- [ ] **Sample size justification** — For quantitative strands: a priori power analysis with the effect size source cited (comparable studies or CHI field distributions, not Cohen's generic benchmarks, and never a pilot's effect size). For qualitative strands: an information power or saturation rationale appropriate to the method (Braun & Clarke reject saturation for reflexive TA). A qual-only study with no power analysis is fine; a qual-only study with no sampling rationale at all is a gap.
 - [ ] **Participant criteria** — Inclusion/exclusion criteria. Demographics to collect.
 - [ ] **Task design** — Are tasks representative? Enough tasks to avoid ceiling/floor? Practice trials?
 
@@ -43,7 +43,10 @@ Review the conversation history (or a provided document) for the current study d
 - [ ] **Assumption checks** — What to check and what to do if violated.
 - [ ] **Post-hoc strategy** — If using 3+ levels, which post-hoc correction?
 - [ ] **Effect size measures** — Which ones and why.
-- [ ] **Qualitative method** — If mixed methods: coding approach, inter-rater plan, saturation criteria.
+- [ ] **Exclusion and outlier rules** — Participant- and trial-level exclusion criteria stated with exact thresholds, before data collection. "Careless participants will be removed" is not a rule.
+- [ ] **Missing data handling** — Expected missingness and the strategy for it (complete-case, imputation, or a model that tolerates it). Which N each analysis will report.
+- [ ] **Stopping rule** — When data collection ends (fixed N, time window, or pre-specified sequential design). No optional stopping based on peeking at results.
+- [ ] **Qualitative method** — If mixed methods: coding approach and rigor criteria appropriate to that method (inter-rater reliability for codebook/content approaches; reflexivity practices, never IRR, for reflexive TA; saturation assessment for grounded theory).
 - [ ] **Exploratory vs. confirmatory** — Clear distinction between pre-registered and exploratory analyses.
 
 ### Ethics & Reporting

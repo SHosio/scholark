@@ -14,7 +14,7 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 ### Skills
 - `/scholark:research-brainstorm`: Explore a research question from multiple angles using both agents, then converge on the 2-3 strongest options
 - `/scholark:study-design`: Formalize a study design. Variables, conditions, counterbalancing, participants, procedure
-- `/scholark:analysis-plan`: Pre-specify statistical and qualitative analysis with assumption checks and violation handling
+- `/scholark:analysis-plan`: Pre-specify statistical and qualitative analysis with assumption checks and violation handling. Computes a priori power and sample size with a bundled calculator (G*Power-compatible, never estimated in-head), covers exclusion rules, missing data, and stopping rules, and can emit an OSF-style pre-registration draft
 - `/scholark:study-validator`: Completeness checklist that flags missing elements reviewers would catch
 - `/scholark:paper-review`: Pre-submission review against common rejection patterns at top HCI venues
 - `/scholark:literature-blind-spots`: Analyze a draft paper for citation gaps and find real papers to fill them
@@ -33,20 +33,29 @@ The **literature-blind-spots** skill requires Scholark-1. It cannot run without 
 
 ### 1. Install the plugin
 
-Clone the repo and load it with the `--plugin-dir` flag:
+The easiest way is through the plugin marketplace, inside any Claude Code session:
+
+```
+/plugin marketplace add SHosio/scholark
+/plugin install scholark@scholark
+```
+
+This installs the plugin persistently: it is available in every session and updates when you run `/plugin marketplace update scholark`.
+
+Alternatively, clone the repo and load it for a single session with the `--plugin-dir` flag:
 
 ```bash
 git clone https://github.com/SHosio/scholark.git
 claude --plugin-dir ./scholark
 ```
 
-This loads the plugin for your session. Use an absolute path to load it from any directory:
+Use an absolute path to load it from any directory:
 
 ```bash
 claude --plugin-dir /path/to/scholark
 ```
 
-Skills are namespaced under `scholark:` (e.g., `/scholark:research-brainstorm`).
+Either way, skills are namespaced under `scholark:` (e.g., `/scholark:research-brainstorm`).
 
 ### 2. Install Scholark-1 (recommended)
 

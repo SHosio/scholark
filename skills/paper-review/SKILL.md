@@ -46,7 +46,7 @@ Check each of the following. For every issue found, be specific — quote the pr
 
 - **Could another researcher replicate the study from this description?** Check for: counterbalancing details, recruitment procedures, exact measures used, analysis steps, task descriptions.
 - **Are design rationale choices explained?** Not just what was designed, but why. Why these conditions? Why this measure? Why this population?
-- **For qualitative work:** Is the analytical approach clearly described? 40% of thematic analyses at CHI don't describe theme generation at all. Is the method used consistently with its epistemological commitments? (E.g., don't claim reflexive TA and then report inter-rater reliability.)
+- **For qualitative work:** Is the analytical approach clearly described? Scoping reviews of thematic analysis at CHI repeatedly find that a large share of papers do not describe how themes were developed (see "Using Thematic Analysis in Healthcare HCI at CHI: A Scoping Review", CHI 2023, DOI: 10.1145/3544548.3581203, and "Towards Better Reflexive Thematic Analysis in HCI: A Scoping Review of Practice at CHI", CHI 2026, DOI: 10.1145/3772318.3790417). Is the method used consistently with its epistemological commitments? (E.g., don't claim reflexive TA and then report inter-rater reliability.)
 
 ### Discussion and Implications
 
@@ -66,6 +66,14 @@ Check each of the following. For every issue found, be specific — quote the pr
 - **Are figures informative?** Figures with captions like "A screenshot" without explaining significance. Missing confidence intervals or error bars in quantitative figures. Missing axis labels or units.
 - **Is the writing accessible to an international audience?** Regional colloquialisms, jargon, or overly complex sentence structures that exclude non-native English speakers.
 - **First impressions:** Missing references, formatting issues, inconsistent terminology. These signal carelessness and color the entire review.
+
+### Submission Compliance
+
+These are not scientific issues, but each one can sink an otherwise strong paper at the desk or in review.
+
+- **Generative AI disclosure.** ACM policy permits generative AI in producing a submission but requires full disclosure of what was created with it (text, figures, code, data), typically in the acknowledgments; AI tools cannot be listed as authors. If the conversation or the draft suggests AI-assisted writing or analysis (including Scholark itself), check that the disclosure exists and matches the actual use. Policies differ across publishers and change; prompt the user to re-read the target venue's current policy rather than assuming.
+- **Anonymization (for anonymous review venues).** Self-citations phrased as "in our previous work \cite{...}" instead of third person; acknowledgments, funding, or ethics-approval numbers that identify the institution; links to repositories, OSF projects, or videos whose URLs or metadata deanonymize the authors. Flag each concrete leak with its location.
+- **Figure and document accessibility.** CHI and other ACM venues expect accessible submissions: figures need meaningful alt text, information must not be encoded by color alone, color palettes should be color-blind-safe, and tables should be real tables rather than images. Flag figures whose caption or alt text a screen-reader user could not use to understand the finding.
 
 ## Step 3: Report
 

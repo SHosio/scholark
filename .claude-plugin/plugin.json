@@ -1,7 +1,7 @@
 {
   "name": "scholark",
-  "version": "0.1.0",
-  "description": "Research intelligence suite for HCI researchers — literature search, study design, analysis planning, and critical review",
+  "version": "0.2.0",
+  "description": "Research intelligence suite for HCI researchers — study design, analysis planning with real power calculations, critical review, prose tightening, and citation integrity auditing",
   "author": {
     "name": "Simo Hosio",
     "url": "https://github.com/SHosio"

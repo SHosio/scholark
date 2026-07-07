@@ -1,6 +1,6 @@
 ---
 name: analysis-plan
-description: Pre-specify the statistical and qualitative analysis plan for a study. Use when the user wants to define which tests to run, what assumptions to check, and how to handle violations. Triggers on phrases like "analysis plan", "what statistical test", "how should I analyze", "which ANOVA", or "plan the analysis".
+description: Pre-specify the statistical and qualitative analysis plan for a study, including a priori power analysis and sample size. Use when the user wants to define which tests to run, what assumptions to check, how to handle violations, missing data, or exclusions, or how many participants they need. Triggers on phrases like "analysis plan", "what statistical test", "how should I analyze", "which ANOVA", "power analysis", "sample size", or "plan the analysis".
 ---
 
 # Analysis Plan
@@ -10,6 +10,33 @@ Help the user pre-specify their analysis plan — the exact statistical tests, a
 ## How to Work
 
 Walk through the analysis conversationally, one DV at a time. For each dependent variable, specify the complete analysis pipeline: test → assumptions → violations → post-hocs → effect sizes. Don't just name a test — explain why it's the right one for this design.
+
+## Sample Size and Power (a priori)
+
+Before test selection, pin down the sample size rationale. A plan that names the perfect test for an underpowered study is still a broken plan.
+
+### Hard rule: power numbers come from the script, never from your head
+
+Compute sample size, achieved power, and minimal detectable effects with the bundled helper. Never approximate, never estimate, never reason about noncentral distributions mentally. If the tool isn't available and the user declines to install its dependency, omit the numbers and note the omission — same policy as the Flesch diagnostic in `prose-tighten`.
+
+```bash
+python3 <SKILL_BASE_DIR>/scripts/power.py --test independent-t --effect 0.5 --alpha 0.05 --power 0.8
+python3 <SKILL_BASE_DIR>/scripts/power.py --test one-way-anova --effect 0.25 --groups 3
+python3 <SKILL_BASE_DIR>/scripts/power.py --test independent-t --n 30 --solve effect   # sensitivity
+```
+
+Supported: `independent-t` (Cohen's d), `paired-t` (Cohen's dz, also one-sample), `one-way-anova` (Cohen's f), `chi-square` (Cohen's w). Output is JSON with per-group and total N, rounded up per group (G*Power convention). For designs the script does not cover (mixed factorial, linear mixed models), recommend G*Power for classical designs or simulation-based power analysis (e.g., the `simr` R package) for mixed models, and have the user report the parameters they used. Do not fill the gap with invented numbers.
+
+**First-run dependency check.** Verify `statsmodels` is importable (`python3 -c "import statsmodels"`). If not, ask the user whether to install it (`python3 -m pip install statsmodels`) or skip the computation. Skipping is fine; fabricating is not.
+
+### Where the expected effect size comes from
+
+- **Comparable published studies** in the same task and measure family. This is the default source.
+- **Field-specific distributions.** For interpreting and choosing plausible effect sizes at CHI, point the user to Ortloff et al. (2025) "Small, Medium, Large? A Meta-Study of Effect Sizes at CHI" (DOI: 10.1145/3706598.3713671), which reports effect size distributions across 12 CHI research fields from 1692 papers. Prefer these over Cohen's generic benchmarks.
+- **Not from a pilot study.** Effect size estimates from small pilots are extremely noisy, and powering a study on them systematically produces underpowered designs (Albers & Lakens, 2018, "When power analyses based on pilot data are biased"). Pilots are for procedure and instrument checks, never for effect size estimation.
+- **Sensitivity analysis when N is fixed.** If the sample size is set by resources (a class, a patient pool), flip the question: given this N, what is the minimal detectable effect (`--solve effect`), and is an effect of that size still worth studying?
+
+One more rule: never plan around post hoc "observed power" computed from collected data. It is a transformation of the p-value and adds no information.
 
 ## Quantitative Analysis
 
@@ -23,9 +50,18 @@ For each dependent variable, cover:
   - **One IV, 3+ levels, within:** Repeated-measures ANOVA (or Friedman)
   - **Two+ IVs, mixed:** Mixed-design ANOVA (or aligned rank transform — ART). ART (Wobbrock et al., 2011) is widely used in HCI for nonparametric factorial analyses. Use it when assumptions of normality or homogeneity are violated in factorial designs. It ranks the data in a way that preserves interaction effects, unlike simpler rank transforms.
   - **Continuous predictors:** Linear regression, linear mixed models
+  - **Repeated measures with unbalanced data, trial-level data, or crossed random factors:** Linear mixed models (LMMs) with participants as a random effect (random intercepts at minimum; justify the random-effects structure). Much of quantitative HCI has moved from RM-ANOVA to LMMs because they handle missing observations, per-trial data, and continuous covariates without averaging away variance. If stimuli or tasks are sampled from a larger population (e.g., 8 tasks standing in for "tasks in general"), consider crossed random effects for items too, otherwise generalization claims are limited to those exact items. For non-normal DVs (counts, binary outcomes), generalized linear mixed models (GLMMs). Report how the model was specified and how convergence issues will be handled (e.g., simplify the random-effects structure in a pre-stated order).
   - **Count/categorical DV:** Chi-square, logistic regression, Poisson regression
-  - **Likert-scale data:** Discuss parametric vs. non-parametric debate — ordinal logistic regression as robust alternative
+  - **Likert-scale data:** Discuss the parametric vs. non-parametric debate. Ordinal (cumulative link) regression is the robust alternative; with repeated measures, a cumulative link mixed model (CLMM, e.g., R's `ordinal::clmm`). Treating single Likert items as interval data is the common reviewer complaint; multi-item validated scales averaged into a score are more defensible as interval.
 - Explain why this test matches the design structure
+
+### Claims of "No Difference" (equivalence testing)
+
+A non-significant p-value is not evidence of equivalence, and reviewers increasingly flag "there was no difference between conditions" backed only by p > .05. If the research question is that two conditions perform *similarly* (e.g., "the accessible version is no worse than the original"), pre-specify an equivalence test:
+
+- **TOST (two one-sided tests)** with explicit equivalence bounds. The bounds are the smallest effect size the user would still consider meaningful, justified the same way as the expected effect size above.
+- Lakens (2017) "Equivalence Tests: A Practical Primer" is the standard reference; the `TOSTER` R package implements it.
+- If the user cannot articulate equivalence bounds, the honest phrasing in the paper is "we found no evidence of a difference", never "the conditions were equivalent".
 
 ### Assumption Checks
 - **Normality:** Shapiro-Wilk test, Q-Q plots. What to do if violated (transform, use non-parametric alternative, note robustness for large N)
@@ -51,6 +87,26 @@ For each dependent variable, cover:
 - If testing multiple DVs: how to handle family-wise error rate
 - Bonferroni correction across DVs vs. treating each DV as independent analysis
 - Pre-registered vs. exploratory distinction
+
+## Data Handling Rules (pre-specify before seeing the data)
+
+Every pre-registration template (OSF, AsPredicted) requires these three, and vague exclusion rules are the classic backdoor to p-hacking. An analysis plan without them is not pre-registration-ready, whatever else it covers.
+
+### Exclusion criteria and outliers
+- **Participant-level exclusions:** exact rules, decided now. Failed attention checks (how many?), completion time below a threshold, self-reported non-compliance, technical failures. State the rule and the threshold, not "obviously careless participants will be removed."
+- **Trial/observation-level exclusions:** e.g., "trials with completion time > 3 SD from the participant's mean" or "below 200 ms". Name the method (SD cutoff, MAD, IQR) and whether excluded trials are dropped or winsorized.
+- **Report both ways if in doubt.** If an exclusion rule is debatable, plan to report the analysis with and without exclusions and flag any divergence.
+- **Exclusions must be reported in the paper:** how many, under which rule.
+
+### Missing data
+- How much missingness is expected, and from what (dropout, skipped items, sensor/logging failures)?
+- **Handling strategy, stated now:** complete-case analysis, mean/mode imputation (rarely defensible), multiple imputation, or a model that tolerates missingness (LMMs handle unbalanced repeated measures natively, which is one more argument for them).
+- If a participant's data is partially missing, is the participant excluded, or are the available observations used? Different answers change N per analysis; the plan should say which N each analysis will report.
+
+### Stopping rule
+- **When does data collection end?** Fixed N from the power analysis (the default), a fixed time window, or a sequential design.
+- **No optional stopping.** Peeking at p-values and collecting "a few more participants" until significance inflates false positives dramatically. If the user wants flexibility about when to stop, pre-specify a sequential analysis with alpha spending (e.g., group-sequential designs; Lakens 2014 covers the practical version) instead of improvising.
+- For qualitative strands, the stopping rationale lives in the sampling logic (information power or a saturation assessment); state which one and how it will be documented.
 
 ## Qualitative Analysis
 
@@ -96,7 +152,21 @@ If combining quantitative and qualitative:
 
 ## How to End
 
-Summarize the complete analysis plan in a structured format suitable for a pre-registration document or methods section. Then suggest:
+Summarize the complete analysis plan in a structured format suitable for a pre-registration document or methods section.
+
+**Offer to write a pre-registration draft.** If the user accepts, write it to `.scholark/reports/analysis-plan/<study-slug>-<YYYY-MM-DD-HHMM>.md` in the project root (same report convention as the other skills; on first write to `.scholark/`, follow the setup rules in the session-log section below). Structure the draft around the standard OSF pre-registration fields, filled from the conversation:
+
+1. Study title and authors (leave blank fields explicit, never invent)
+2. Research questions and hypotheses (directional/non-directional, confirmatory vs. exploratory)
+3. Design (IVs, DVs, design type, counterbalancing)
+4. Sampling plan: target N with the power analysis inputs and script output verbatim (test, effect size and its source, alpha, power), recruitment, inclusion/exclusion criteria
+5. Analysis plan per DV: test, assumption checks, violation handling, post-hocs, effect sizes with CIs
+6. Data handling rules: exclusions, outliers, missing data, stopping rule
+7. Qualitative analysis approach and rigor criteria (if applicable)
+
+Mark any field the conversation did not cover as `[NOT YET SPECIFIED]` rather than filling it in. The draft is the user's to finish; a visibly incomplete field is more useful than a plausible invention.
+
+Then suggest:
 - `/scholark:study-validator` to check if anything is missing from the overall study design
 
 ## Rules
@@ -105,6 +175,8 @@ Summarize the complete analysis plan in a structured format suitable for a pre-r
 - **Always specify what to do when assumptions are violated.** This is where most analysis plans fail.
 - **Match the test to the data, not the convention.** If Likert data is better analyzed with ordinal regression than ANOVA, say so.
 - **Don't over-specify.** Cover the planned analyses thoroughly, but don't enumerate every possible exploratory analysis.
+- **Never produce power or sample-size numbers by in-head reasoning.** They come from `scripts/power.py`, from G*Power, or from a simulation the user runs. If none is available, the number is omitted with a note. There is no fallback.
+- **A plan without exclusion rules, missing-data handling, and a stopping rule is incomplete.** Raise these unprompted; users rarely ask for them and pre-registration platforms always do.
 
 ## Session log (reproducibility artefact)
 

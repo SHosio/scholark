@@ -3,3 +3,5 @@
 ideas/
 todos/
 lander/
+__pycache__/
+.pytest_cache/
