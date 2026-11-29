@@ -8,18 +8,18 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 
 ### Agents
 - **research-ideator**: Creative, web-augmented agent that generates divergent research ideas from current trends, adjacent fields, and unconventional angles
-- **research-critic**: Rigorous adversarial reviewer grounded in published literature and HCI methodology conventions
-- **citation-verifier**: Read-only agent dispatched by `citation-integrity`. One per cited paper. Judges whether the manuscript's wording matches what the source actually says. No web, no MCP, only local source markdown
+- **research-critic**: Rigorous adversarial reviewer grounded in published literature and HCI methodology conventions. Has no web tools
+- **citation-verifier**: Read-only agent dispatched by `citation-integrity`. One per cited paper. Judges whether the manuscript's wording matches what the source actually says. No web, no MCP, only the local source file (PDF or markdown)
 
 ### Skills
 - `/scholark:research-brainstorm`: Explore a research question from multiple angles using both agents, then converge on the 2-3 strongest options
-- `/scholark:study-design`: Formalize a study design. Variables, conditions, counterbalancing, participants, procedure
-- `/scholark:analysis-plan`: Pre-specify statistical and qualitative analysis with assumption checks and violation handling. Computes a priori power and sample size with a bundled calculator (G*Power-compatible, never estimated in-head), covers exclusion rules, missing data, and stopping rules, and can emit an OSF-style pre-registration draft
-- `/scholark:study-validator`: Completeness checklist that flags missing elements reviewers would catch
-- `/scholark:paper-review`: Pre-submission review against common rejection patterns at top HCI venues
-- `/scholark:literature-blind-spots`: Analyze a draft paper for citation gaps and find real papers to fill them
-- `/scholark:prose-tighten`: Tighten `.tex` prose without losing field-specific terminology. Splits long sentences, cuts fluff, fixes nominalizations. Asks before touching technical terms
-- `/scholark:citation-integrity`: Audit every inline citation in a `.tex` or `.md` manuscript. Spawns one verifier per cited paper, reads each source in full, and flags Wrong, Misleading, Partial, Unverifiable, or Not audited citations with suggested fixes. Offline by design
+- `/scholark:study-design`: Formalize a study design. Variables, conditions, counterbalancing, participants, procedure. Covers six study kinds (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review)
+- `/scholark:analysis-plan`: Pre-specify statistical and qualitative analysis with assumption checks and violation handling. Computes a priori power and sample size with a bundled calculator (G*Power-compatible, never estimated in-head), covers exclusion rules, missing data, and stopping rules, and can emit an OSF-style pre-registration draft. For one-way ANOVA, power and sensitivity read `--n` per group
+- `/scholark:study-validator`: Completeness checklist that flags missing elements reviewers would catch, adapted to each of the six study kinds
+- `/scholark:paper-review`: Pre-submission review against common rejection patterns at top HCI venues. Adapts its methods checks to the study kind, checks results reporting, and flags machine-sounding prose
+- `/scholark:literature-blind-spots`: Analyze a draft paper for citation gaps and find real papers to fill them. Confirms every paper through Scholark-1, skips papers the draft already cites, and writes an HTML report to `.scholark/reports/literature-blind-spots/`, with unconfirmed web finds under "Unconfirmed leads"
+- `/scholark:prose-tighten`: Tighten prose and remove AI writing tells in a `.tex` or `.md` paper without losing field-specific terminology. Runs a tightening pass (splits long sentences, cuts fluff, fixes nominalizations), an AI-pattern pass, or both. Asks before touching technical terms
+- `/scholark:citation-integrity`: Audit every inline citation in a `.tex` or `.md` manuscript. Expects one `<citekey>.pdf` or `<citekey>.md` per cited paper in a context folder. Follows `\input`, `\include` and `\subfile`. Spawns one verifier per cited paper, reads each source in full, and flags Wrong, Misleading, Partial, Unverifiable, or Not audited citations with suggested fixes. Offline by design
 
 ### What works without Scholark-1
 
@@ -27,7 +27,9 @@ The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**,
 
 The **research-brainstorm** and **paper-review** skills work partially without Scholark-1. Brainstorm's critic agent loses its ability to ground critiques in published work, and paper-review can't verify claims against literature.
 
-The **literature-blind-spots** skill requires Scholark-1. It cannot run without it.
+The **literature-blind-spots** skill requires Scholark-1, since it confirms every paper with a details fetch. Without it the skill stops. If you ask it to go on with web search alone, every paper it finds goes under "Unconfirmed leads" for you to check by hand.
+
+The **prose-tighten** skill needs no literature search. It works on `.tex` and `.md` files and reads the plugin's writing rules in `references/writing/`.
 
 ## Install
 
@@ -99,7 +101,9 @@ Academic paper targeting CHI 2026. Formal but not stiff. Hedge claims appropriat
 
 If you ask Claude to read your draft, it will naturally calibrate to your voice. The `CLAUDE.md` line ensures the right register even in sessions where your paper isn't loaded.
 
-For mechanical prose tightening (splitting long sentences, cutting fluff, fixing nominalizations), use the `prose-tighten` skill. It is `.tex` only and leaves field-specific terminology alone, asking you when uncertain.
+For mechanical prose tightening (splitting long sentences, cutting fluff, fixing nominalizations) or removing AI writing tells, use the `prose-tighten` skill. It works on `.tex` and `.md` and leaves field-specific terminology alone, asking you when uncertain.
+
+The plugin's writing rules live in `references/writing/`. `tightening.md` holds the tightening catalogue, and `ai-patterns.md` holds the AI-pattern pass and its 27 patterns. They set three default hard rules (no em-dashes, no antithesis, no explanatory colons). Your own instructions, for example a line in your project's `CLAUDE.md`, can relax them.
 
 Want more control? Edit `CLAUDE.md` with as much or as little style guidance as you like, or add another writing skill to the plugin yourself. That's the beauty of Claude Code: everything is a markdown file you own.
 
@@ -111,7 +115,7 @@ A typical session flows through the skills in order:
 2. **Design**: Formalize the chosen option into a complete study design
 3. **Analysis**: Pre-specify the analysis plan for each dependent variable
 4. **Validate**: Run a completeness check before piloting
-5. **Tighten**: When you have a draft, run `prose-tighten` on the `.tex` to clean up sentence-level prose without touching your terminology
+5. **Tighten**: When you have a draft, run `prose-tighten` on the `.tex` or `.md` to clean up sentence-level prose without touching your terminology
 6. **Review**: Run `paper-review` on the tightened draft to catch structural issues reviewers will flag
 7. **Audit**: Run `citation-integrity` once the citation set is stable. Each cited paper is read in full and the manuscript's wording is checked against it
 8. **You**: Read the output. Apply judgment. Decide what stays, what goes, and what needs rethinking. AI can generate options at scale, but taste, conviction, and knowing when something *feels wrong* are yours alone. That's not a limitation of the tool. That's the point.
