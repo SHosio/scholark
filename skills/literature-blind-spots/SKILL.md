@@ -1,61 +1,85 @@
 ---
 name: literature-blind-spots
-description: Analyze a draft paper for literature gaps and find real papers to fill them. Use when the user has a .tex draft (or .md fallback) and wants to find missing references, blind spots in related work, or papers that could strengthen their argument. Also triggers on "find what's missing", "blind spots", "gaps in my references", or "what am I not citing".
+description: Analyze a draft paper for literature gaps and find real papers to fill them. Use when the user has a .tex draft (or .md fallback) and wants to find missing references, blind spots in related work, or papers that could strengthen their argument. Also triggers on "find what's missing", "blind spots", "gaps in my references", or "what am I not citing". Every suggested paper is confirmed through Scholark-1 and checked against the draft's own .bib before it is listed.
 ---
 
 # Literature Blind Spots
 
-> **Works best with [Scholark-1](https://github.com/SHosio/scholark-1) MCP.** Before proceeding, check if scholark-1 tools are available in this session. If not, tell the user: "This skill works best with the Scholark-1 MCP server for academic literature search. Without it, I'll use web search to find papers via Google Scholar, ACM DL, and publisher sites — results may be less comprehensive. For full coverage, install Scholark-1 from https://github.com/SHosio/scholark-1." Then continue using WebSearch and WebFetch as the primary search method.
+> **Needs the [Scholark-1](https://github.com/SHosio/scholark-1) MCP server.** Before anything else, check whether the Scholark-1 tools (`search_papers`, `fetch_paper_details` and the rest) are available in this session. If they are missing, tell the user: "This skill confirms every paper through the Scholark-1 MCP server, and it is not available in this session, so I cannot confirm any paper and will stop here. Install it from https://github.com/SHosio/scholark-1. If you want me to go on with web search alone, every paper I find will go under Unconfirmed leads for you to check by hand." Then stop. Go on only if the user asks, and in that case put every paper in the "Unconfirmed leads" section of the report, since nothing could confirm it.
 
-Analyze a draft paper to identify gaps in its literature coverage, then use the scholark-1 MCP tools to find real papers that could fill those gaps. Output an HTML file the user can read and act on.
+Analyze a draft paper to identify gaps in its literature coverage, then use the Scholark-1 tools to find real papers that could fill those gaps. Output an HTML report the user can read and act on.
 
 **This skill works well as a background task.** If the user wants, they can say "run this in the background and let me know when done."
 
-## Step 1: Read the Paper
+## Step 1: Read the Paper and Its Bibliography
 
-Read the user's draft file (`.tex` is the expected format; `.md` is acceptable as a fallback). Focus on:
-- **Claims made** — What does the paper assert? What does it take for granted?
-- **Related work coverage** — What fields, methods, and frameworks are cited?
-- **Methods** — What methodological approach is used? Are there precedents not cited?
-- **Discussion** — What implications are drawn? What limitations are acknowledged?
-- **Theoretical framing** — What framework is used? Are alternatives acknowledged?
+Read the user's draft. `.tex` is the expected format and `.md` is acceptable as a fallback.
+
+1. **Read the whole draft.** Follow every `\input{...}` and `\include{...}` from the main file, recursively, and read each included file. Sections often live in separate files, and a gap judged from the main file alone is usually wrong.
+2. **Read the bibliography.** Find the `.bib` files named in `\bibliography{...}` or `\addbibresource{...}` and read them in full. For a `.md` draft, read its reference list. If no bibliography can be found, tell the user and say the already-cited check rests on the citations visible in the text alone.
+3. **Build the cited list.** For each entry, note its DOI (lowercased, with any `https://doi.org/` prefix removed) and its title (lowercased, with punctuation and braces stripped). Steps 3 and 4 match against this list.
+
+While reading, focus on:
+- **Claims made.** What does the paper assert, and what does it take for granted?
+- **Related work coverage.** Which fields, methods and frameworks are cited?
+- **Methods.** Which methodological approach is used, and are there precedents it does not cite?
+- **Discussion.** Which implications are drawn, and which limitations are acknowledged?
+- **Theoretical framing.** Which framework is used, and are alternatives acknowledged?
 
 ## Step 2: Identify Blind Spots
 
 Categorize gaps into these types:
 
-1. **Missing foundational work** — Seminal papers in the area that should be cited
-2. **Adjacent field connections** — Work from related fields (psychology, sociology, design, education, etc.) that directly relates but isn't cited
-3. **Methodological precedents** — Similar methods used in other contexts that validate or challenge the approach
-4. **Competing/alternative frameworks** — Theoretical perspectives that offer different explanations
-5. **Recent developments** — Papers from the last 2 years that the authors may have missed
-6. **Replication & meta-analysis** — Review papers or replications that contextualize the work
+1. **Missing foundational work.** Seminal papers in the area that should be cited.
+2. **Adjacent field connections.** Work from related fields (psychology, sociology, design, education, etc.) that bears directly on the paper and is not cited.
+3. **Methodological precedents.** Similar methods used in other contexts that validate or challenge the approach.
+4. **Competing or alternative frameworks.** Theoretical perspectives that offer different explanations.
+5. **Recent developments.** Papers from the last 2 years that the authors may have missed.
+6. **Replication and meta-analysis.** Review papers or replications that put the work in context.
 
 ## Step 3: Search for Papers
 
-For each blind spot, use scholark-1 MCP tools:
-- `search_papers` — broad keyword search across all 4 databases
-- `search_by_topic` — topic-focused search with year filtering
-- `fetch_paper_details` — get full metadata for promising results
+Scholark-1 is the source. For each blind spot, use:
+- `search_papers` for a broad keyword search across all databases
+- `search_by_topic` for a topic-focused search with year filtering
+
+Search results are compact and carry no abstracts, so treat them as candidates only. Step 4 confirms them.
 
 Search strategically:
 - Use different query formulations per gap
 - Try both broad and narrow searches
-- Look for review/survey papers in the area
+- Look for review and survey papers in the area
 - Check citation counts to prioritize influential work
+
+**Skip papers the draft already cites.** Match each candidate against the cited list from Step 1, by DOI first and by normalized title when either side lacks a DOI. A suggestion the author already cites wastes their time and makes the report look careless.
+
+**A TL;DR line is machine-written.** Semantic Scholar's TL;DR is generated by a model. Use it to decide which candidates to fetch, and never quote it or present it as what the paper found.
 
 ### Handling Thin or Failed Results
 
-Semantic Scholar is frequently rate-limited. If scholark-1 searches return fewer results than expected, empty results, or errors:
+Semantic Scholar is often rate-limited. If Scholark-1 searches return few results, empty results or errors:
 
-1. **Try reformulating queries** with different keywords, broader/narrower scope, or different scholark-1 tools.
-2. **Fall back to web search.** Use WebSearch to search Google Scholar (`site:scholar.google.com`), ACM Digital Library (`site:dl.acm.org`), IEEE Xplore, or other academic sources. Use WebFetch to pull paper details from publisher landing pages or DOI resolvers.
-3. **Note the source.** Papers found via web search fallback may have less structured metadata. Mark them clearly and advise the user to verify details.
-4. **Don't give up on a blind spot** just because the API is throttled. A gap in the literature is still a gap even if the search tool is struggling.
+1. **Reformulate first.** Try different keywords, broader or narrower scope, and the other search tool.
+2. **Web search may only locate a paper.** When Scholark-1 stays thin after reformulating, WebSearch and WebFetch on the ACM Digital Library (`site:dl.acm.org`), IEEE Xplore or publisher pages may find a candidate and its DOI. Take nothing else from the web page. The paper enters the report only after `fetch_paper_details` confirms it by that DOI in Step 4.
+3. **Unconfirmed papers go to their own section.** A paper with no DOI, or one `fetch_paper_details` cannot resolve, goes under "Unconfirmed leads" with what was found and where, marked for manual checking.
+4. **Keep the gap.** A gap in the literature is still a gap when the search tool is struggling. Say that results were limited.
 
-## Step 4: Generate HTML Output
+## Step 4: Confirm Every Paper
 
-Write an HTML file to the current working directory named `blind-spots-[date].html`. The file should be self-contained (inline CSS, no external dependencies) and readable in any browser.
+No paper enters the main sections of the report until a details fetch has confirmed it, because compact search results can be incomplete or stale.
+
+1. **Fetch details for each candidate.** Use `fetch_papers_details` with up to 10 identifiers per call when the server offers it. On an older server without it, call `fetch_paper_details` once per paper.
+2. **Copy metadata from the details response.** Authors, title, year, venue and DOI come verbatim from that response, following `../../CITATION-ACCURACY.md`.
+3. **Re-check the cited list** against the confirmed DOI and title, since a search result sometimes carries a different DOI than the details fetch.
+4. **Read the retraction check line.** If it reports a retraction or an expression of concern, the card opens with a retraction alert quoting that line. If the response says `Type: preprint (not peer reviewed)`, the card opens with a preprint mark.
+5. **Summarize from the abstract.** Each summary rests on the abstract in the details response, and the card says so. If no abstract came back, say that and keep the summary to the title and venue.
+6. **Get the BibTeX.** Call `doi_to_bibtex` for each confirmed DOI and keep the entry exactly as returned.
+
+## Step 5: Generate the HTML Report
+
+Write the report to `.scholark/reports/literature-blind-spots/<paper-stem>-<YYYY-MM-DD-HHMM>.html` in the project root, where `<paper-stem>` is the main draft's file name without its extension and the timestamp is local time. Create the folder if needed, following the first-write rule in the session-log section. The file is self-contained (inline CSS, no external dependencies) and readable in any browser.
+
+**Escape HTML in every field copied from a tool.** Titles, author strings, abstracts, venues, retraction lines and BibTeX can hold `&`, `<`, `>` and quotes. Replace `&` first, then the rest, with `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` before writing, or the page breaks and a stray tag can run as markup.
 
 ### HTML Structure
 
@@ -63,25 +87,35 @@ Write an HTML file to the current working directory named `blind-spots-[date].ht
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Literature Blind Spot Analysis — [Paper Title]</title>
+    <meta charset="utf-8">
+    <title>Literature Blind Spots, [Paper Title]</title>
     <style>
-        /* Clean, readable styling */
         body { font-family: -apple-system, system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 2rem; line-height: 1.6; color: #1a1a1a; }
         h1 { border-bottom: 2px solid #333; padding-bottom: 0.5rem; }
         .category { margin: 2rem 0; padding: 1.5rem; border-left: 4px solid #2563eb; background: #f8fafc; }
         .category h2 { margin-top: 0; color: #1e40af; }
+        .unconfirmed { border-left-color: #b45309; background: #fffbeb; }
+        .unconfirmed h2 { color: #92400e; }
         .paper { margin: 1rem 0; padding: 1rem; background: white; border: 1px solid #e2e8f0; border-radius: 4px; }
         .paper h3 { margin: 0 0 0.5rem 0; }
         .paper .doi { font-family: monospace; font-size: 0.85rem; }
         .paper .doi a { color: #2563eb; }
+        .alert { margin: 0 0 0.75rem 0; padding: 0.4rem 0.75rem; border-radius: 3px; font-weight: 600; }
+        .alert.retracted { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert.preprint { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .basis { font-size: 0.8rem; color: #64748b; }
         .reasoning { color: #4a5568; font-style: italic; margin-top: 0.5rem; }
         .source-tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.75rem; background: #e2e8f0; }
+        .flag { color: #b45309; font-weight: 600; }
+        details { margin-top: 0.75rem; }
+        summary { cursor: pointer; font-size: 0.85rem; color: #2563eb; }
+        pre.bibtex { background: #f1f5f9; padding: 0.75rem; overflow-x: auto; font-size: 0.8rem; white-space: pre-wrap; }
         .meta { font-size: 0.85rem; color: #64748b; }
     </style>
 </head>
 <body>
     <h1>Literature Blind Spot Analysis</h1>
-    <p class="meta">Paper: [title] | Analyzed: [date] | Gaps found: [N]</p>
+    <p class="meta">Paper: [title] | Analyzed: [date] | Gaps found: [N] | Already-cited papers skipped: [N]</p>
     <p>[Brief summary of the paper's focus and scope]</p>
 
     <!-- For each category -->
@@ -90,34 +124,58 @@ Write an HTML file to the current working directory named `blind-spots-[date].ht
         <p>[Why this gap matters for this specific paper]</p>
 
         <div class="paper">
+            <!-- Only when the retraction check line reports a problem -->
+            <p class="alert retracted">Retraction alert. [retraction check line, verbatim]</p>
+            <!-- Only when the details say Type: preprint (not peer reviewed) -->
+            <p class="alert preprint">Preprint, not peer reviewed.</p>
             <h3>[Paper Title]</h3>
             <p class="doi">DOI: <a href="https://doi.org/[DOI]">[DOI]</a></p>
             <p><strong>Authors:</strong> [authors] | <strong>Year:</strong> [year] | <span class="source-tag">[Source: database]</span></p>
-            <p>[Abstract or key finding]</p>
-            <p class="reasoning"><strong>Why this paper matters:</strong> [How it could strengthen the draft — be specific about which section or claim it supports/challenges]</p>
+            <p>[Summary of the paper's contribution]</p>
+            <p class="basis">Summary based on the abstract.</p>
+            <p class="reasoning"><strong>Why this paper matters:</strong> [Which section or claim of the draft it supports or challenges, and how]</p>
+            <details>
+                <summary>BibTeX</summary>
+                <pre class="bibtex">[entry from doi_to_bibtex, HTML-escaped]</pre>
+            </details>
         </div>
         <!-- More papers... -->
     </div>
     <!-- More categories... -->
+
+    <!-- Only when there are leads Scholark-1 could not confirm -->
+    <div class="category unconfirmed">
+        <h2>Unconfirmed leads</h2>
+        <p>Scholark-1 could not confirm these papers. Check each one by hand before citing it.</p>
+        <div class="paper">
+            <h3>[Title as found]</h3>
+            <p><span class="flag">⚠ MANUAL CHECK</span> [Why it could not be confirmed, e.g. no DOI found, or fetch_paper_details returned nothing]</p>
+            <p class="meta">Found via: [web search query or page URL] | Gap: [category]</p>
+            <p class="reasoning"><strong>Why it may matter:</strong> [Which part of the draft it bears on]</p>
+        </div>
+    </div>
 </body>
 </html>
 ```
 
-## Step 5: Report to User
+## Step 6: Report to User
 
 Tell the user:
-- Where the file was saved
-- How many blind spots were found across how many categories
-- The 2-3 most important gaps (the ones that a reviewer would most likely flag)
-- Suggest they review the HTML file and decide which papers to add
+- The full path of the report file
+- How many blind spots were found across how many categories, and how many already-cited papers were skipped
+- The 2 or 3 most important gaps (the ones a reviewer would most likely flag)
+- Any retraction alerts, and how many papers sit under "Unconfirmed leads"
+- That they should review the report and decide which papers to add
 
 ## Rules
 
-- **Only include papers you actually found via scholark-1.** Never fabricate titles, DOIs, or authors.
-- **Be specific about why each paper matters.** Not "this is related" — explain how it would strengthen a specific part of the draft.
-- **Prioritize quality over quantity.** 3 highly relevant papers per gap are better than 10 tangentially related ones.
+- **List in the main sections only papers confirmed by a details fetch.** Never fabricate titles, DOIs or authors. Everything else goes under "Unconfirmed leads".
+- **Never suggest a paper the draft already cites.** Match by DOI, then by title.
+- **Be specific about why each paper matters.** Name the section or claim of the draft it would strengthen or challenge.
+- **Prioritize quality over quantity.** 3 highly relevant papers per gap beat 10 tangential ones.
 - **Note uncertainty.** If a search returned limited results for a gap, say so. The gap may still be real even if papers are hard to find.
-- **Include the source database** for each paper (Semantic Scholar, OpenAlex, Crossref, Europe PMC) — this is how scholark-1 works.
+- **Include the source database** for each paper (Semantic Scholar, OpenAlex, Crossref, Europe PMC), as Scholark-1 reports it.
+- **Treat TL;DR lines as triage only.** They are machine-written.
 
 ## Citation Accuracy
 
