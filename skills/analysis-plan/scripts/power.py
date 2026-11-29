@@ -101,6 +101,9 @@ def solve(test, effect=None, alpha=0.05, power=0.8, n=None,
     # TTestIndPower names its sample-size argument nobs1 (per group,
     # with ratio=1.0); the other solvers use nobs.
     nobs_key = 'nobs1' if test == 'independent-t' else 'nobs'
+    # FTestAnovaPower takes the total sample size as nobs, while --n is per
+    # group for ANOVA, so convert before the power and effect solves.
+    nobs = n * groups if (test == 'one-way-anova' and n is not None) else n
 
     if solve_for == 'n':
         raw = solver.solve_power(effect_size=effect, power=power,
@@ -119,12 +122,12 @@ def solve(test, effect=None, alpha=0.05, power=0.8, n=None,
         result.update(effect_size=effect, power=power)
     elif solve_for == 'power':
         achieved = solver.solve_power(effect_size=effect, power=None,
-                                      **{nobs_key: n}, **kwargs)
+                                      **{nobs_key: nobs}, **kwargs)
         result.update(effect_size=effect, power=round(float(achieved), 4))
         _attach_n(result, test, n, groups)
     else:  # sensitivity: minimal detectable effect
         detectable = solver.solve_power(effect_size=None, power=power,
-                                        **{nobs_key: n}, **kwargs)
+                                        **{nobs_key: nobs}, **kwargs)
         result.update(effect_size=round(float(detectable), 4), power=power)
         _attach_n(result, test, n, groups)
 

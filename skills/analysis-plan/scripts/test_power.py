@@ -141,3 +141,23 @@ def test_cli_error_is_json():
     code, out = run_cli('--test', 'nope', '--effect', '0.5')
     assert code == 1
     assert 'error' in out
+
+
+def test_achieved_power_anova_reads_n_per_group():
+    # A priori: f=0.25, 3 groups -> 53 per group. The same design must report power 0.80.
+    r = power.solve('one-way-anova', effect=0.25, alpha=0.05, n=53, groups=3,
+                    solve_for='power')
+    assert r['power'] == pytest.approx(0.80, abs=0.01)
+    assert r['n_per_group'] == 53
+    assert r['n_total'] == 159
+
+
+def test_sensitivity_anova_reads_n_per_group():
+    r = power.solve('one-way-anova', alpha=0.05, power=0.8, n=53, groups=3,
+                    solve_for='effect')
+    assert r['effect_size'] == pytest.approx(0.25, abs=0.005)
+
+
+def test_power_mode_anova_requires_groups():
+    with pytest.raises(ValueError):
+        power.solve('one-way-anova', effect=0.25, n=53, solve_for='power')

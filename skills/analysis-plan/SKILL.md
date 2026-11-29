@@ -25,7 +25,7 @@ python3 <SKILL_BASE_DIR>/scripts/power.py --test one-way-anova --effect 0.25 --g
 python3 <SKILL_BASE_DIR>/scripts/power.py --test independent-t --n 30 --solve effect   # sensitivity
 ```
 
-Supported: `independent-t` (Cohen's d), `paired-t` (Cohen's dz, also one-sample), `one-way-anova` (Cohen's f), `chi-square` (Cohen's w). Output is JSON with per-group and total N, rounded up per group (G*Power convention). For designs the script does not cover (mixed factorial, linear mixed models), recommend G*Power for classical designs or simulation-based power analysis (e.g., the `simr` R package) for mixed models, and have the user report the parameters they used. Do not fill the gap with invented numbers.
+Supported: `independent-t` (Cohen's d), `paired-t` (Cohen's dz, also one-sample), `one-way-anova` (Cohen's f), `chi-square` (Cohen's w). Output is JSON with per-group and total N, rounded up per group (G*Power convention). `--n` is the size of each group for `independent-t` and `one-way-anova`, and the total sample for `paired-t` and `chi-square`. For designs the script does not cover (mixed factorial, linear mixed models), recommend G*Power for classical designs or simulation-based power analysis (e.g., the `simr` R package) for mixed models, and have the user report the parameters they used. Do not fill the gap with invented numbers.
 
 **First-run dependency check.** Verify `statsmodels` is importable (`python3 -c "import statsmodels"`). If not, ask the user whether to install it (`python3 -m pip install statsmodels`) or skip the computation. Skipping is fine; fabricating is not.
 
