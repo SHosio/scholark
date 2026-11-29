@@ -233,3 +233,90 @@ def test_cli_valid_file_returns_json():
         assert out['words'] > 0
     finally:
         os.unlink(path)
+
+
+# --- strip_markdown ---
+
+def test_strip_markdown_drops_code_citations_and_markup():
+    text = "# Title\n\nTrust **matters** [@smith2020].\n\n```\ncode here\n```\n\nSee `x = 1` and [a link](http://e.org)."
+    out = flesch.strip_markdown(text)
+    assert "code here" not in out and "smith2020" not in out and "x = 1" not in out
+    assert "Title" not in out
+    assert "Trust matters" in out and "a link" in out and "http" not in out
+
+
+def test_compute_picks_markdown_by_extension(tmp_path):
+    p = tmp_path / "paper.md"
+    p.write_text("The cat sat on the mat. The dog ran.\n\n```\nignored words here\n```\n")
+    # The two sentences hold 9 words. The code block adds none.
+    assert flesch.compute(str(p))["words"] == 9
+
+
+def test_compute_picks_markdown_for_markdown_extension(tmp_path):
+    p = tmp_path / "paper.markdown"
+    p.write_text("The cat sat. `ignored code`\n")
+    assert flesch.compute(str(p))["words"] == 3
+
+
+def test_compute_keeps_latex_stripping_for_tex(tmp_path):
+    p = tmp_path / "paper.tex"
+    p.write_text("The cat sat. \\cite{smith2020} `kept`\n")
+    out = flesch.compute(str(p))
+    assert out["words"] == 4
+
+
+def test_strip_markdown_drops_front_matter():
+    text = "---\ntitle: A long paper title\nauthor: Someone\n---\n\nThe body starts here."
+    assert flesch.strip_markdown(text) == "The body starts here."
+
+
+def test_strip_markdown_keeps_later_horizontal_rule_text():
+    text = "First part.\n\n---\n\nSecond part."
+    assert flesch.strip_markdown(text) == "First part. Second part."
+
+
+def test_strip_markdown_drops_html_comments():
+    text = "Real text. <!-- a note to self\nover two lines --> More text."
+    assert flesch.strip_markdown(text) == "Real text. More text."
+
+
+def test_strip_markdown_drops_block_quotes():
+    text = "We asked them.\n\n> I never trust the app.\n> It lies to me.\n\nThey disagreed."
+    assert flesch.strip_markdown(text) == "We asked them. They disagreed."
+
+
+def test_strip_markdown_drops_images():
+    text = "See the plot. ![Results of the second study](fig/results.png) It rises."
+    assert flesch.strip_markdown(text) == "See the plot. It rises."
+
+
+def test_strip_markdown_drops_math():
+    text = "The value $x = 5$ holds and\n\n$$\ny = mx + b\n$$\n\nso it ends."
+    assert flesch.strip_markdown(text) == "The value holds and so it ends."
+
+
+def test_strip_markdown_keeps_link_and_emphasis_text():
+    text = "Read *the* __guide__ and [the full report](https://e.org/r \"Title\")."
+    assert flesch.strip_markdown(text) == "Read the guide and the full report."
+
+
+def test_strip_markdown_drops_citation_groups():
+    text = "Trust matters [@smith2020; @lee2021, p. 4] and @doe2019 agrees."
+    out = flesch.strip_markdown(text)
+    assert "smith2020" not in out and "lee2021" not in out and "doe2019" not in out
+    assert out.startswith("Trust matters")
+
+
+def test_strip_markdown_drops_tilde_fences_and_html_tags():
+    text = "Before.\n\n~~~python\nx = 1\n~~~\n\nAfter <br> end."
+    assert flesch.strip_markdown(text) == "Before. After end."
+
+
+def test_strip_markdown_keeps_list_item_text():
+    text = "Items:\n\n- First item.\n- Second item.\n1. Third item."
+    assert flesch.strip_markdown(text) == "Items: First item. Second item. Third item."
+
+
+def test_strip_markdown_keeps_prices_that_are_not_math():
+    text = "It cost $5 and later $10 to run."
+    assert flesch.strip_markdown(text) == "It cost $5 and later $10 to run."

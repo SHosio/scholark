@@ -1,250 +1,229 @@
 ---
 name: prose-tighten
-description: Tighten academic prose without losing field-specific terminology. Splits long sentences, cuts fluff, fixes nominalizations. Asks before touching technical terms. .tex only. Use when the user says "tighten this", "tighten the intro", "shorten this section", "make this clearer", "check writing complexity in X", "prose pass on the methods", "this paragraph is too dense", or "fix the prose in section 3".
+description: Tighten academic prose and remove AI writing tells in a .tex or .md paper, without losing field-specific terminology. Splits long sentences, cuts fluff, fixes nominalizations, and fixes the 27 AI writing patterns. Asks before touching technical terms. Use when the user says "tighten this", "tighten the intro", "shorten this section", "make this clearer", "check writing complexity in X", "prose pass on the methods", "this paragraph is too dense", "fix the prose in section 3", "remove AI tells", "anti-AI pass", "this sounds like AI", "de-AI this", or "clean up the writing".
 ---
 
 # prose-tighten
 
-Tighten academic prose in a `.tex` file without sacrificing field-specific terminology. Splits long sentences, removes fluff phrases, fixes nominalizations, and replaces wordy connectives with simpler ones. Asks the user before touching anything that might be load-bearing technical vocabulary. `.tex` only — for other formats, point at the source `.tex` file.
+Edit the prose of a paper in a `.tex` or `.md` file, in place, and keep every field-specific term. The skill runs two kinds of work. Tightening splits long sentences, removes fluff phrases, fixes nominalizations and shortens wordy connectives. The AI-pattern pass removes the tics that make text read as machine-written. The skill asks before touching any technical term it cannot place.
 
 > **Pairs naturally with `paper-review`.** Run `prose-tighten` first to clean up sentence-level prose, then `paper-review` for structural and argumentative review on the cleaner text.
 
-## Hard rules — non-negotiable
+## Read the writing references first
 
-These rules apply on every invocation. They are not heuristics; they are constraints.
+The rules live in two shared files at the root of this plugin. Claude Code gives this skill's base directory when the skill loads, and the files sit two levels above it.
 
-1. **Never hallucinate numerical scores.** Flesch numbers come from `flesch.py` (which calls `textstat`) or they are omitted with a note. Never approximate, never estimate, never reason about syllables in your head. If the tool isn't there, the diagnostic is skipped — that is fine.
-2. **Never optimize for Flesch.** Flesch is reported as a diagnostic, before and after, with an explicit "diagnostic only — not a target" disclaimer. Do not chase a higher score. Do not "improve" the number by replacing precise terms with vaguer ones.
-3. **Never replace technical vocabulary without user confirmation.** When uncertain whether a term is load-bearing, ask. Field-specific terms (e.g., "microservices", "anomalies", "reflexive thematic analysis") look like dense vocabulary to general-readability metrics, but they are precise and reviewers expect them. The skill's job is to remove *fluff*, not technical density.
-4. **Never touch citations, math, code, comments, captions, or quoted speech.** See "Never-touch zones" below.
+- `<SKILL_BASE_DIR>/../../references/writing/tightening.md` holds the tightening catalogue, the protected terms and the never-touch zones.
+- `<SKILL_BASE_DIR>/../../references/writing/ai-patterns.md` holds the six steps of a pattern pass, the hard rules and the 27 numbered patterns.
 
-## Step 1: Find the working paper
+Read both in full before every pass, including a pass that runs only one kind of work. This skill describes the flow. The two files hold the rules, and this skill never repeats or overrides them.
 
-Auto-discover the `.tex` file in the project. Look for a file containing both `\documentclass{}` and `\begin{document}` in the project root or its immediate subdirectories. In a single-paper project (the common case) this is unambiguous.
+## Which pass to run
 
-If the project has multiple candidate entry-point `.tex` files, list them and ask the user to pick.
+- A request to tighten, shorten or clarify ("tighten the intro", "this paragraph is too dense") runs the **tightening pass** with the catalogue in `tightening.md`.
+- A request to remove AI tells ("anti-AI pass", "this sounds like AI") runs the **pattern pass** with the steps and patterns in `ai-patterns.md`.
+- A request to clean up the writing runs **both**, the tightening pass first and then the pattern pass on the tightened text.
+- When the request fits none of these, ask which one the user wants.
 
-If no `.tex` file is found, ask: "I can't find a `.tex` paper in this project. Which file should I tighten?"
+Whatever the pass, hold every sentence you rewrite against the hard rules in `ai-patterns.md` before you write it to the file. A tightening edit whose new sentence holds an em-dash, an antithesis or an explanatory colon is wrong.
 
-The user's request is *what* to tighten ("the intro", "the methods", "the whole paper"); the file is your problem to solve, not theirs.
+When the user wrote the text themselves and asks only for a check ("check my intro for AI tells"), follow step 5 of `ai-patterns.md`. Fix the hard rules in place and list everything else as suggestions in the report.
 
-## Step 2: Identify the section(s) to process
+## Hard rules
 
-Map the user's free-text reference to LaTeX structure:
+These hold on every run.
 
-- "the intro" / "introduction" → `\section{Introduction}` or fuzzy match
-- "section 3" → 3rd `\section{}` block by document order
-- "methods and results" → multiple sections, processed in order
+1. **Never invent Flesch numbers.** Flesch numbers come from `scripts/flesch.py`, which calls `textstat`, or they are left out with a note. Never approximate them, estimate them or count syllables in your head. If the tool is missing, the diagnostic is skipped, and that is fine.
+2. **Never optimize for Flesch.** Report the score before and after as a diagnostic, and say it is never a target. Never chase a higher score, and never replace a precise term with a vaguer one to move it.
+3. **Never replace technical vocabulary without the user's confirmation.** Protected terms, as `tightening.md` defines them, are never replaced and never asked about. For any other technical term, follow Step 7.
+4. **Never touch the never-touch zones** that `tightening.md` lists for LaTeX and for markdown.
+5. **Every rewritten sentence meets the hard rules in `ai-patterns.md`**, together with any further hard rule the author's own instructions add.
+
+## Step 1. Find the working paper
+
+If the user names a file, use it.
+
+Otherwise look in the project root and its immediate subfolders.
+
+- **LaTeX.** A `.tex` file that contains both `\documentclass{}` and `\begin{document}` is the entry point. In a single-paper project this is unambiguous.
+- **Markdown.** A `.md` or `.markdown` file that reads like a paper, with a title, an abstract or introduction and several section headings. Skip `README`, `CHANGELOG`, `LICENSE`, notes files and anything under `.scholark/`.
+
+If there are several candidates, or both a LaTeX and a markdown paper, list them and ask which one to work on. If there is none, ask "I can't find a paper in this project. Which `.tex` or `.md` file should I work on?"
+
+The user's request says *what* to work on ("the intro", "the methods", "the whole paper"). Finding the file is your job.
+
+## Step 2. Identify the sections to process
+
+Map the user's words to the paper's structure.
+
+**LaTeX**
+- "the intro" or "introduction" → `\section{Introduction}`, or the closest match
+- "section 3" → the third `\section{}` in document order
+- "methods and results" → several sections, processed in order
 - "the abstract" → `\begin{abstract}...\end{abstract}`
-- "the whole paper" or no reference → whole-paper mode (Step 4 onward)
 
-If the section reference is ambiguous (e.g., "the part about RCA"), list the document's section structure and ask the user to pick.
+**Markdown**
+- "the intro" or "introduction" → the matching heading, at whatever level the paper uses for sections (`#` or `##`)
+- "section 3" → the third heading at the section level, in document order. When a single `#` heading holds the paper's title, the `##` headings below it are the sections.
+- "methods and results" → several sections, processed in order
+- "the abstract" → a heading named Abstract. An abstract inside the YAML front matter sits in a never-touch zone, so say so and ask before editing it.
 
-## Step 3: Resolve multi-file projects
+In both formats, "the whole paper", or no reference at all, means whole-paper mode. A markdown section runs from its heading to the next heading of the same or a higher level.
 
-If the entry-point file contains `\input{}`, `\include{}`, or `\subfile{}`, follow them recursively to build a virtual flat view of the document. Track line origins so each piece of prose maps back to its source file.
+If the reference is ambiguous ("the part about RCA"), list the paper's sections and ask the user to pick.
 
-The targeted section's prose may live in a file other than the entry point (e.g., `\section{Related Work}` is in `main.tex` but its body is `\input{rw}` → the prose is in `rw.tex`).
+## Step 3. Resolve papers split across files
 
-**Resolution rules:**
-- `\input{rw}` resolves to `rw.tex` (default `.tex` extension).
-- Relative paths resolve relative to the file doing the include.
-- `\subfile{}` (subfiles package) is followed the same way.
-- Skip includes inside `\iffalse...\fi` or commented-out lines.
-- Missing include file → warn ("rw.tex referenced but not found"), continue with the rest.
-- Circular include → bail with a clear error before any edit.
-- Path outside project root → refuse to edit; ask the user to invoke directly on that file.
+**LaTeX.** If the entry point contains `\input{}`, `\include{}` or `\subfile{}`, follow them recursively to build one flat view of the document. Track where each line came from, so every piece of prose maps back to its file. The prose of a section may live in another file. For example, `\section{Related Work}` sits in `main.tex` and its body is `\input{rw}`, so the prose is in `rw.tex`.
 
-## Step 4: Volume check (whole-paper mode only)
+- `\input{rw}` resolves to `rw.tex`, since `.tex` is the default extension.
+- Relative paths resolve from the file that does the including.
+- `\subfile{}` (the subfiles package) is followed the same way.
+- Skip includes inside `\iffalse...\fi` and on commented-out lines.
+- A missing include gets a warning ("rw.tex is referenced and was not found"), and the rest continues.
+- A circular include stops the run with a clear error before any edit.
+- A path outside the project root is never edited. Ask the user to invoke the skill on that file directly.
 
-If the user invoked whole-paper mode, scan all sections first to count tightening candidates. If the total exceeds 150, warn:
+**Markdown.** Markdown has no standard include. A paper may be split across files that the user names, and the skill treats them as one document in the order the user gives, with each file's headings in sequence. If the user names no files and the project lists its chapter files in order (a Quarto `_quarto.yml`, for example), offer that list and ask whether it is the paper.
 
-> "Found N candidates across M sections. Whole-paper passes that big are hard to review in one diff. Suggest running section-by-section. Proceed with whole-paper anyway? [y/n]"
+## Step 4. Volume check (whole-paper mode only)
 
-Below the threshold, no warning. The 150 number is a starting calibration — the user will tune in practice.
+In whole-paper mode, scan every section first and count the candidates. If the total is over 150, ask before editing.
 
-## Step 5: Multi-file safety check
+> "I found N candidates across M sections. A pass that big is hard to review in one diff, so I suggest going section by section. Shall I run the whole paper anyway?"
 
-If the pass will edit any file other than the auto-discovered entry-point file, ask once before any edits:
+Below 150, run without asking. The number is a starting point to tune in practice.
 
-> "This pass will edit: rw.tex (included from main.tex). Proceed? [y/n]"
+## Step 5. Multi-file safety check
 
-This applies to every mode — section-targeted or whole-paper. Single-file passes skip this question.
+If the pass will edit any file other than the paper's entry point, ask once before any edit.
 
-## Step 6: Scan for tightening candidates
+> "This pass will edit rw.tex, which main.tex includes. Shall I go ahead?"
 
-Read the in-scope prose, masking the never-touch zones (see below). Identify candidates in these categories:
+This holds in every mode. A pass on a single file skips the question, and so does a markdown paper split across files the user named, since the user has already chosen them.
 
-**Sentence-level (definitely in scope):**
-- **Long sentences** — over 30 words, or with more than two independent clauses joined by conjunctions. Heuristic, not a hard rule; use judgment when the sentence's structure is essential.
-- **Fluff phrases** — phrases that add length without meaning. Canonical examples (extend in practice):
-  - "plays a central role in", "plays a significant role in"
-  - "as a result", "as a consequence"
-  - "in practice", "in reality", "in essence"
-  - "it is important to note that", "it should be noted that"
-  - "due to the fact that" → "because"
-  - "in order to" → "to"
-  - "the fact that" → often deletable
-  - "a number of" → "several" / "many"
-  - "for the most part", "by and large"
-- **Wordy connectives** — replace with shorter forms when meaning is preserved.
+## Step 6. Scan for candidates
 
-**Verb/noun-level (judgment calls):**
-- **Nominalizations** — turn nouns derived from verbs back into verbs. "the analysis of X" → "analyzing X". "performance of RCA" → "performing RCA". "the determination of Y" → "determining Y".
-- **Passive → active** — flip when the active voice reads better and the agent is known. Do not flip when the patient is the topic of the sentence (legitimate use of passive).
-- **Hedging stacks** — "may potentially possibly" → pick one.
-- **Redundant qualifiers** — "very unique", "completely eliminated", "absolutely essential".
+Read the prose in scope with the never-touch zones of `tightening.md` masked.
 
-**Out of scope (do not touch):**
-- Replacing technical vocabulary with lay terms (see Hard Rule 3).
-- Restructuring arguments, sections, or contributions (`paper-review` does this).
-- Citation reformatting.
-- Paragraph-level cohesion rewrites (out of v1).
+- In a tightening pass, collect candidates from each category of the catalogue in `tightening.md`.
+- In a pattern pass, follow steps 1 to 3 of `ai-patterns.md` and collect the places where a pattern does no real work. Note each by pattern number and name.
 
-## Step 7: Triage terminology candidates
+## Step 7. Triage terminology
 
-For each word the model considers replacing, classify uncertainty:
+Sort every technical term you consider replacing.
 
-- **High uncertainty** — no obvious lay synonym OR no nearby gloss/definition in the surrounding prose. Examples: niche method names, domain-specific compound terms, acronyms without expansion. → Batch into one upfront question to the user before any edits:
-  > "Are these load-bearing technical terms? Answer y/n for each:
-  >   - microservices
-  >   - anomalies
-  >   - reflexive thematic analysis"
-- **Medium uncertainty** — plausible lay synonym exists, term looks tightenable. → Make best guess, edit, flag in the post-edit report.
+- **Protected**, as `tightening.md` defines it. Leave it as it is and never ask about it.
+- **Uncertain**, meaning no definition exists and no plain synonym clearly means the same. Collect these and ask about all of them in one plain question before any edit. For example, "These terms look technical and I found no definition for them. Should I keep microservices, anomalies and reflexive thematic analysis as they are, or may I simplify some of them?"
+- **Clearly tightenable**, meaning a plain synonym exists and the term reads as padding. Make the best guess, edit, and flag it in the report.
 
-If the user answers "no, load-bearing" to every term, proceed with non-terminology edits only and note in the summary: "All terminology preserved per your input."
+If the user wants every term kept, make only the other edits and say in the summary that all terminology was kept as the user asked.
 
-**Whole-paper mode:** collect terminology candidates across *all* sections first, deduplicate so each term appears once, and ask the single batch question before any section is edited. One decision per term covers every occurrence.
+In whole-paper mode, collect uncertain terms across all sections, list each term once, and ask the one question before any section is edited. One answer covers every occurrence of a term.
 
-## Step 8: Apply edits in place
+## Step 8. Apply the edits in place
 
-Edit the `.tex` file(s) directly. Edits respect never-touch zones — sentences containing citations or math have prose tightened around them while the protected tokens pass through unchanged.
+Edit the file or files directly. A sentence that contains a citation, math or another protected zone is tightened around it, and the protected text passes through unchanged. Before writing each rewritten sentence, check it against the hard rules in `ai-patterns.md`.
 
-For whole-paper mode: edit Section 1 → Section 2 → ... in order, no chat updates between sections.
+In whole-paper mode, edit section 1, then section 2, and so on, with no chat updates in between. In a clean-up run, finish the tightening pass on a section before its pattern pass.
 
-If you hit something unparseable mid-paper (a section block that can't be tokenized cleanly), stop at that section. Report what was completed and where you halted. Do NOT silently finish with a partial mess.
+If a section cannot be parsed cleanly partway through the paper, stop at that section. Report what was finished and where the run stopped. Never finish silently with a partial mess.
 
-## Step 9: Compute Flesch (diagnostic only)
+## Step 9. Compute Flesch (diagnostic only)
 
-Compute Flesch Reading Ease and Flesch-Kincaid Grade Level **before and after** the edits using the helper script. The script lives in this skill's own folder under `scripts/flesch.py`. Claude Code provides this skill's base directory when the skill is loaded — use it to construct the path:
+Compute Flesch Reading Ease and Flesch-Kincaid Grade Level before and after the edits, with the helper at `<SKILL_BASE_DIR>/scripts/flesch.py`. It strips LaTeX from a `.tex` file and markdown from a `.md` or `.markdown` file, then prints JSON in the form `{"fre": <float>, "fkgl": <float>, "words": <int>, "sentences": <int>}`.
 
-```bash
-python3 <SKILL_BASE_DIR>/scripts/flesch.py <path-to-tex>
-```
+Use the first of these that works.
 
-The script returns JSON: `{"fre": <float>, "fkgl": <float>, "words": <int>, "sentences": <int>}`.
+1. If `uv` is on the path, run `uv run --with textstat python <SKILL_BASE_DIR>/scripts/flesch.py <file>`.
+2. Otherwise, if `python3 -c "import textstat"` succeeds, run `python3 <SKILL_BASE_DIR>/scripts/flesch.py <file>`.
+3. Otherwise skip the score and say so in one line of the summary ("Flesch diagnostic skipped, since neither uv nor textstat is available").
 
-**First-run dependency check.** Before computing, verify `textstat` is importable:
+If the first command fails when it runs (with no network to fetch `textstat`, for example), try the next. Never offer to install a package. Run the script on each file the pass edits. The score covers the whole file, and the summary says so when the pass covered only part of it.
 
-```bash
-python3 -c "import textstat" 2>&1
-```
+Per hard rule 1, a score never comes from your own reasoning. If the tool fails, the diagnostic is left out.
 
-If the import fails, ask the user:
-> "prose-tighten uses the `textstat` Python package for the Flesch diagnostic. It's not installed. Install it now via `python3 -m pip install textstat`? [y / skip]"
+## Step 10. Deliver the results
 
-- **y** → run `python3 -m pip install textstat`. On success, continue. On failure (PEP 668, no network), surface the error and suggest alternatives (`pipx install textstat`, `uv pip install textstat`, virtualenv) — then ask again whether to skip the diagnostic for this run.
-- **skip** → omit the diagnostic, note "Flesch diagnostic skipped — `textstat` not available" in the summary, continue with everything else.
+Five things, on every run.
 
-If `python3` is not on the path → omit the diagnostic with the same kind of note.
+### A. Edits in place
 
-**Repeat from Hard Rule 1: never produce Flesch numbers by in-head reasoning. If the tool fails, the diagnostic is omitted. There is no fallback.**
+The diff is the main surface for review, in the user's editor, in Overleaf or in their version control.
 
-## Step 10: Emit the output bundle
-
-Five things, every run:
-
-### A. In-place edits to the `.tex` file(s)
-The diff is the primary review surface — user reviews via Overleaf, their editor, or `git diff`.
-
-### B. Brief in-chat summary
-Scannable response in the Claude Code conversation. Format:
+### B. A short summary in the chat
 
 ```
 prose-tighten complete
 
-Sections: Introduction (lines 12–87), Related Work (lines 89–203)
+Pass: clean-up (tightening, then AI patterns)
+Sections: Introduction (lines 12-87), Related Work (lines 89-203)
 Edits: 5 sentences split, 8 fluff phrases removed, 3 nominalizations fixed,
-       2 wordy connectives, 1 passive→active, 4 terminology terms touched
+       2 wordy connectives, 1 passive to active, 4 terminology terms touched
+AI patterns fixed: 6 (3 Corrective antithesis x2, 14 Announcing importance x3,
+       26 Decorative "-ing" tails x1)
 
-Flesch (diagnostic only — not a target):
-  Reading Ease:    32.1 → 38.4
-  Grade Level:     14.9 → 13.7
+Flesch (diagnostic only, never a target)
+  Reading Ease    32.1 → 38.4
+  Grade Level     14.9 → 13.7
 
-Full report: .scholark/reports/prose-tighten/<paper-stem>-<timestamp>.md
+Full report in .scholark/reports/prose-tighten/<paper-stem>-<timestamp>.md
 
 Please review the diff and confirm no critical terminology or meaning was lost.
-If anything is wrong: `git checkout -- <file>` to revert all, or revert
-specific hunks in your editor.
+If anything is wrong, revert in your editor or your version control.
 ```
 
-If the diagnostic was skipped, omit the Flesch block and note the reason where the numbers would be.
+Leave out the lines for a pass that did not run. If the diagnostic was skipped, give the one-line reason in place of the numbers.
 
-### C. Sidecar markdown report
-Write to `.scholark/reports/prose-tighten/<paper-stem>-<YYYY-MM-DD-HHMM>.md` in the project root. Sections:
+### C. A report file
 
-- **Section A — Change log:** every edit, organized by category (sentence splits, fluff removals, nominalizations, etc.), with line numbers and before/after snippets.
-- **Section B — Terminology touched:** every term modified (whether user-confirmed or auto-decided), with original term, replacement, rationale, and confidence level. The audit trail for "did I lose anything load-bearing?"
-- **Section C — Uncertain calls:** non-terminology edits the skill wasn't fully confident about (ambiguous antecedents, splits that might shift emphasis), each with a "verify this" line.
-- **Section D — Skipped candidates:** things the skill noticed but chose not to touch (terminology user said is load-bearing, long sentences whose structure was deemed essential).
+Write it to `.scholark/reports/prose-tighten/<paper-stem>-<YYYY-MM-DD-HHMM>.md` in the project root. The timestamp keeps every pass as its own file, so the reports build up an audit trail. The report has five sections.
 
-The timestamp in the filename means multiple passes accumulate (audit trail) rather than overwrite.
+- **A. Change log.** Every tightening edit, grouped by catalogue category, with file, line numbers and the text before and after.
+- **B. Terminology touched.** Every term changed, whether the user confirmed it or the skill decided, with the original, the replacement, the reason and how confident the call was. This is the record for checking that nothing load-bearing was lost.
+- **C. Uncertain calls.** Edits outside terminology that the skill was unsure of (an ambiguous antecedent, a split that may shift emphasis), each with a line on what to verify.
+- **D. Skipped candidates.** What the skill noticed and left alone, such as terms the user kept and long sentences whose structure was essential.
+- **E. AI patterns fixed.** Every fix from a pattern pass, with the pattern number and name, the file and line, and the text before and after. When the run gave suggestions only (step 5 of `ai-patterns.md`), list them here and mark them as suggestions.
 
-**`.scholark/` setup.** On first write to `.scholark/`, check if `.scholark/` is in the project's `.gitignore`. If not (and a `.gitignore` exists), append it and tell the user. If no `.gitignore` exists, just create the directory — do not generate a `.gitignore`.
+### D. The closing check
 
-### D. Verify-nothing-lost prompt
-The closing line of the in-chat summary (shown above in section B) is mandatory, every run, no exceptions.
+The last two lines of the summary in B, asking the user to review the diff and saying how to revert, appear on every run without exception.
 
-### E. Git status reminder
-If the `.tex` file was tracked but uncommitted before the run, note it in the summary and suggest staging the prior state first (clean revert point). If already clean, no reminder.
+### E. A reminder about unsaved history
 
-## Never-touch zones
-
-These are masked from edit candidates. The skill must never touch them:
-
-- **Citations:** `\cite{}`, `\citep{}`, `\citet{}`, `\autocite{}`, `\textcite{}`, `\parencite{}`, `\ref{}`, `\autoref{}`, `\label{}`, `\cref{}`, `\Cref{}`
-- **Math:** `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and `equation` / `align` / `eqnarray` / `gather` environments
-- **Code/verbatim:** `verbatim`, `lstlisting`, `minted` environments, `\verb||`
-- **Quoted speech:** `` ``...'' ``
-- **Figure/table captions:** `\caption{}` contents — left alone in v1
-- **Comment lines:** anything after an unescaped `%`
-- **User-defined custom commands:** leave `\customcmd{...}` whole — do not peek inside
-- **Includes inside `\iffalse...\fi`** or commented-out `\input{}` lines
-
-**In-scope:** plain prose between paragraphs and inside formatting wrappers like `\emph{}`, `\textbf{}`, `\textit{}` (display, not semantics — words inside are fair game).
+If the project uses version control and the file had uncommitted changes before the run, say so and suggest saving that earlier state first, so there is a clean point to return to. If the file was clean, say nothing.
 
 ## Edge cases
 
-- **Wrong file type.** User points at `.md`, `.txt`, `.pdf`. Respond: "prose-tighten is `.tex` only — for other formats, point me at the source `.tex` file." No partial work.
-- **No working paper found.** Project has no `.tex` file with `\documentclass{}`. Ask: "I can't find a `.tex` paper in this project. Which file should I tighten?"
-- **Multiple candidate papers.** List the candidates and ask the user to pick.
-- **LaTeX parse failures.** Unbalanced braces, unclosed environments, malformed includes. Report the failure with file + line, make NO edits, suggest the user fix the syntax and retry.
-- **No candidates found.** Report "nothing to tighten — prose is already tight" plus Flesch numbers as confirmation. Encouraging, not a failure.
-- **User cancels mid-run.** Between terminology batch and edits → no edits made, exit cleanly. Mid-edit → last completed edit on disk; user reverts via git or per-hunk in editor. Skill does not attempt self-rollback.
-- **Not a git repo.** Skill still works. Drop git-specific parts of the verify prompt and gitignore handling. Tell the user: "this directory isn't a git repo — review the diff in your editor; no automatic revert is available."
-- **Skill invoked twice on the same file.** Each run produces a new timestamped report. v1 does not remember terminology decisions across runs — every invocation starts fresh.
-- **Empty section** (header exists but body is just `\input{...}`). Recognize the forwarding header, follow the include, process the actual content there.
+- **Another file type** (`.txt`, `.docx`, `.pdf`). Say "prose-tighten works on `.tex` and `.md` files. Point me at the source file." Do no partial work.
+- **Pasted text.** If the user pastes text into the chat, run the requested pass on it and return the cleaned text with the list of changes. Write no report file.
+- **No paper found.** Ask the question in Step 1.
+- **Several candidate papers.** List them and ask the user to pick.
+- **Parse failures.** In LaTeX, unbalanced braces, unclosed environments or broken includes. In markdown, an unclosed code fence or math block. Report the file and line, make no edits, and suggest the user fixes the syntax and tries again.
+- **Nothing to change.** Report that the prose is already tight and give the Flesch numbers as confirmation. This is a good result.
+- **The user cancels.** Before the edits start, no file has changed, so stop cleanly. During the edits, the last finished edit stays on disk, and the user reverts in their editor or their version control. The skill never tries to roll back its own edits.
+- **No version control.** The skill still works. Tell the user the file has no version history, so their editor's undo or a copy of the file is the only way back, and skip the reminder in E.
+- **The same file twice.** Each run writes a new report. Terminology answers are never carried between runs, so every run asks afresh.
+- **An empty section.** When a heading's body is only an include (`\input{...}`), follow the include and work on the prose there.
 
-## Workflow integration
+## Workflow
 
-Recommended pairing:
-1. Run `prose-tighten` → tighter prose, terminology preserved.
-2. Review the diff, accept or revert.
-3. Run `paper-review` on the tightened draft → structural review on cleaner prose.
+1. Run `prose-tighten` for tighter prose with the terminology kept.
+2. Review the diff, and keep or revert each change.
+3. Run `paper-review` on the tightened draft for a structural review.
 
-## Session log (reproducibility artefact)
+## Session log
 
-After completing a run, append one line to `.scholark/session-log.md` at the project root.
+After a run, append one line to `.scholark/session-log.md` in the project root.
 
-**Format** (one line per invocation):
 ```
 YYYY-MM-DD HH:MM:SS | prose-tighten | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date — log lines from previous sessions must remain readable later.
+Use the local date and time with seconds (for example `2026-05-02 14:31:07`). Always include the date, so lines from earlier sessions stay readable.
 
-**On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
+**The first write to `.scholark/`**, for the log or a report, creates the folder. If the project has a `.gitignore` without a `.scholark/` entry, append one with a short comment saying Scholark added it, and tell the user. If there is no `.gitignore`, create none.
 
-**Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
+**Skip the log** when there is no clear project root (the user is in their home folder, for example), when the folder holds no obvious work (a paper, study materials, a draft), or when the user has said they want no session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what ran, on what, and what came out.

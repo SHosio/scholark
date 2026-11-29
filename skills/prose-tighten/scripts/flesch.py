@@ -1,10 +1,11 @@
 """Flesch readability diagnostic for prose-tighten skill.
 
-Strips LaTeX commands and never-touch zones (citations, math, code, comments,
-captions), then computes Flesch Reading Ease and Flesch-Kincaid Grade Level
-using textstat. Outputs JSON.
+Strips markup and never-touch zones (citations, math, code, comments,
+captions, quotes), then computes Flesch Reading Ease and Flesch-Kincaid Grade
+Level using textstat. Outputs JSON. Files ending in .md or .markdown are
+stripped as markdown, and every other file as LaTeX.
 
-Usage: python3 flesch.py <path-to-tex>
+Usage: python3 flesch.py <path-to-paper>
 Exit codes: 0 success, 1 usage/IO error, 2 textstat not installed.
 """
 
@@ -64,18 +65,76 @@ def strip_latex(text):
     return text
 
 
-def compute(latex_path):
-    """Read a .tex file, strip it, compute Flesch metrics."""
-    with open(latex_path, 'r', encoding='utf-8') as f:
-        latex = f.read()
-    plain = strip_latex(latex)
+def strip_markdown(text):
+    """Strip markdown markup and never-touch zones, return plain prose."""
+    # YAML front matter, only at the very top of the file
+    text = re.sub(r'\A\ufeff?---[ \t]*\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|\Z)', '', text)
+    # HTML comments
+    text = re.sub(r'<!--[\s\S]*?-->', '', text)
+    # Fenced code blocks (``` or ~~~)
+    text = re.sub(r'(?m)^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$', '', text)
+    # Display math, then inline math
+    text = re.sub(r'\$\$[\s\S]*?\$\$', '', text)
+    # (pandoc's rule, so prices such as $5 and $10 stay)
+    text = re.sub(r'(?<![\\$])\$(?=\S)[^$\n]*?(?<=\S)\$(?!\d)', '', text)
+    # Inline code
+    text = re.sub(r'(`+)[\s\S]*?\1', '', text)
+    # Block quotes (every line starting with >)
+    text = re.sub(r'(?m)^[ \t]*>[^\n]*$', '', text)
+    # Headings (ATX style)
+    text = re.sub(r'(?m)^[ \t]*#{1,6}[ \t][^\n]*$', '', text)
+    text = re.sub(r'(?m)^[ \t]*#{1,6}[ \t]*$', '', text)
+    # Images, before links
+    text = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', text)
+    text = re.sub(r'!\[[^\]]*\]\[[^\]]*\]', '', text)
+    # Citations: bracketed groups with @keys, then bare @key
+    text = re.sub(r'\[[^\]\n]*@[\w:.#$%&+?<>~/-]+[^\]\n]*\]', '', text)
+    text = re.sub(r'(?<![\w@])-?@[\w][\w:.#$%&+?<>~/-]*', '', text)
+    # Links keep their visible text
+    text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)
+    text = re.sub(r'\[([^\]]*)\]\[[^\]]*\]', r'\1', text)
+    # Link reference definitions and bare URLs
+    text = re.sub(r'(?m)^[ \t]*\[[^\]]+\]:[^\n]*$', '', text)
+    text = re.sub(r'<https?://[^>]*>', '', text)
+    # HTML tags
+    text = re.sub(r'</?[A-Za-z][^>]*>', '', text)
+    # Horizontal rules and table separator rows
+    text = re.sub(r'(?m)^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$', '', text)
+    text = re.sub(r'(?m)^[ \t]*\|?[ \t:|-]+\|[ \t:|-]*$', '', text)
+    # List markers
+    text = re.sub(r'(?m)^[ \t]*(?:[-*+]|\d+[.)])[ \t]+', '', text)
+    # Emphasis keeps its text
+    text = re.sub(r'(\*\*|__)(.+?)\1', r'\2', text)
+    text = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'\1', text)
+    text = re.sub(r'(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])', r'\1', text)
+    text = re.sub(r'~~(.+?)~~', r'\1', text)
+    # Table pipes
+    text = text.replace('|', ' ')
+    # Collapse whitespace, and tidy space left before punctuation
+    text = re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r' +([.,;:!?])', r'\1', text)
+    return text
+
+
+def _is_markdown(path):
+    return path.lower().endswith(('.md', '.markdown'))
+
+
+def compute(path):
+    """Read a paper file, strip it by its extension, compute Flesch metrics."""
+    with open(path, 'r', encoding='utf-8') as f:
+        source = f.read()
+    if _is_markdown(path):
+        plain, kind = strip_markdown(source), 'markdown'
+    else:
+        plain, kind = strip_latex(source), 'LaTeX'
     if not plain:
         return {
             'fre': None,
             'fkgl': None,
             'words': 0,
             'sentences': 0,
-            'error': 'No prose found after LaTeX stripping',
+            'error': f'No prose found after {kind} stripping',
         }
     import textstat
     return {
@@ -88,7 +147,7 @@ def compute(latex_path):
 
 def main(argv):
     if len(argv) != 2:
-        print(json.dumps({'error': 'usage: flesch.py <path-to-tex>'}))
+        print(json.dumps({'error': 'usage: flesch.py <path-to-paper>'}))
         return 1
     try:
         result = compute(argv[1])
