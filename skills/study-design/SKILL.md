@@ -1,6 +1,6 @@
 ---
 name: study-design
-description: Formalize a research idea into a rigorous study design. Use when the user wants to define their study's variables, conditions, participants, counterbalancing, and procedure. Triggers on phrases like "design a study", "set up the experiment", "what should my conditions be", "how many participants", or "formalize this into a study".
+description: Formalize a research idea into a rigorous study design. Use when the user wants to define their study's variables, conditions, participants, counterbalancing, and procedure. Triggers on phrases like "design a study", "set up the experiment", "what should my conditions be", "how many participants", or "formalize this into a study". Covers six study kinds (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review) and asks only about the elements that fit the kind.
 ---
 
 # Study Design
@@ -13,9 +13,26 @@ Walk through the design elements below **conversationally** — not as a checkli
 
 You are a collaborator, not a form-filler. If the user says "2x2 between-subjects" but their research question would be better served by a within-subjects design, say so and explain why.
 
+## First, Settle the Study Kind
+
+Before any element, settle which study kind this is, because most elements below fit only some kinds and asking a qualitative researcher about counterbalancing wastes their time. The six kinds:
+
+- **Controlled experiment.** Manipulated conditions, measured outcomes, usually inferential statistics.
+- **Survey study.** A questionnaire given to a sample, analysed quantitatively.
+- **Qualitative study.** Interviews, observation, diaries or similar, analysed interpretively.
+- **Artifact or system with an evaluation.** A built thing is the contribution, and a study shows what it does.
+- **Mixed methods.** A quantitative strand and a qualitative strand. Each strand gets the elements of its own kind.
+- **Literature review.** A systematic, scoping or other structured review of published work.
+
+Infer the kind from what the user has said, then say it back in one line ("This reads as a qualitative interview study, so I will skip variables, counterbalancing and power.") and let the user correct it. If two kinds fit, ask which one the paper leads with.
+
+Each element below starts with an **Applies to** line. Cover only the elements whose line includes this study kind, and skip the rest. "Quantitative strand" means the quantitative part of a mixed-methods study, and "qualitative strand" the qualitative part.
+
 ## Design Elements to Cover
 
 ### 0. Contribution Type
+
+**Applies to:** every study kind.
 
 Before diving into study design, explore what kind of contribution the user's work is shaping into. This isn't a gate — it's a lens that helps both of you think about how the study design should support the eventual paper framing. Guide with these established types:
 
@@ -35,11 +52,17 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 **Important:** As the design takes shape through the conversation, revisit contribution type. Early choices about IVs, measures, and procedure often clarify (or shift) what the contribution actually is. When you present the final summary, include a **Contribution Framing** section that explains which contribution type(s) the design supports and how — e.g., "Your within-subjects evaluation of the tool supports both an **artifact** contribution (the tool itself) and an **empirical** contribution (the comparative findings). The artifact framing is strong because... The empirical framing would be stronger if..." This helps the user write a sharp contribution statement in the introduction.
 
 ### 1. Research Questions and Hypotheses
+
+**Applies to:** every study kind. Hypotheses apply to experiments, surveys that test relationships, and the quantitative strand. Qualitative studies, artifacts and reviews state research questions only.
+
 - What is the core research question?
 - What are the specific hypotheses? (directional vs. non-directional)
 - Are there secondary/exploratory research questions?
 
 ### 2. Independent Variables and Conditions
+
+**Applies to:** controlled experiment, quantitative strand.
+
 - What are the IVs and their levels?
 - Is this a factorial design? (2x2, 2x3, etc.)
 - Are conditions clearly operationalized? Could someone replicate them from the description?
@@ -47,6 +70,9 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 **Challenge:** Are these conditions actually different enough to produce measurable effects? Is there a confound between conditions?
 
 ### 3. Dependent Variables and Measures
+
+**Applies to:** controlled experiment, survey study, artifact evaluation, quantitative strand. For a survey these are the constructs and the questionnaire items that measure them.
+
 - What are you measuring? (task performance, subjective ratings, behavioral measures, physiological data, qualitative data)
 - For each DV: how exactly is it measured? (completion time, error count, Likert scale, NASA-TLX, SUS, custom questionnaire, interview)
 - Are you using validated instruments where possible?
@@ -54,6 +80,9 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 **Challenge:** Are self-report measures sufficient, or should you also capture behavioral data? Are you measuring what you think you're measuring (construct validity)?
 
 ### 4. Study Design Type
+
+**Applies to:** controlled experiment, quantitative strand, and an artifact evaluation that compares conditions.
+
 - Between-subjects, within-subjects, or mixed?
 - Rationale for the choice — why this design and not the alternative?
 
@@ -61,16 +90,33 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 **Challenge for between-subjects:** Individual differences. Do you need more participants? How will you ensure group equivalence?
 
 ### 5. Counterbalancing
+
+**Applies to:** controlled experiment, quantitative strand, and an artifact evaluation with a within-subjects comparison.
+
 - For within-subjects: Latin square? Full counterbalancing? Randomized?
 - Does N need to be a multiple of the number of orderings?
 - Are practice/learning effects a concern that counterbalancing alone won't solve?
 
 ### 6. Control Conditions and Baselines
+
+**Applies to:** controlled experiment, quantitative strand, artifact or system.
+
 - What is the baseline/control condition?
 - Why is this the right comparison? Could a different baseline tell you more?
 - Are you controlling for novelty effects? (exposure time, training period)
 
-### 7. Participants
+### 7. Artifact Evaluation
+
+**Applies to:** artifact or system with an evaluation.
+
+- **What must the evaluation show to support the claim?** Write the claim in one sentence ("the tool lets novices do X faster"), then check that the evaluation measures exactly that. A usability study supports a usability claim, and a claim of better outcomes needs a comparison against the current way of doing the task.
+- **Baseline.** Against what is the artifact compared (the state of the art, the tool people use now, a version without the key feature)? A claim of improvement with no baseline is the most common reviewer complaint for system papers.
+- **Implementation detail.** Could another team rebuild it from the paper? Architecture, key algorithms and parameters, models and versions, hardware, and what will be released (code, prompts, data).
+- **Technical evaluation.** If the claim covers performance (accuracy, latency, robustness), plan that evaluation separately from the user study.
+
+### 8. Participants
+
+**Applies to:** every study kind except literature review. The quantitative part applies to controlled experiments, surveys and the quantitative strand. The qualitative part applies to qualitative studies and the qualitative strand. An artifact evaluation uses whichever part matches its method.
 
 **For quantitative strands:**
 - Target N and justification via a priori power analysis. Compute it with the bundled script (`/scholark:analysis-plan` documents it in full): `python3 <SKILL_BASE_DIR>/../analysis-plan/scripts/power.py --test independent-t --effect 0.5`. Never produce power numbers by in-head reasoning; if the script and G*Power are both unavailable, the number is omitted, not estimated.
@@ -83,6 +129,8 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 - Saturation is an alternative rationale where it fits the method (grounded theory, codebook approaches). Note that Braun & Clarke explicitly reject saturation as a coherent stopping criterion for *reflexive* TA; for RTA, information power or a pragmatic, transparent rationale ("N interviews of ~60 minutes gave a dataset rich enough for the research question") is the defensible framing.
 - Either way, the justification is stated before data collection, not reverse-engineered afterwards.
 
+**For surveys:** also settle the sampling frame (who could be reached, through which channel), the target response count, and how attention checks and incomplete responses will be handled.
+
 **For all studies:**
 - Recruitment strategy
 - Inclusion/exclusion criteria
@@ -90,21 +138,48 @@ For reference: Wobbrock & Kientz (2016) "Research Contributions in Human-Compute
 
 **Challenge:** Is N realistic given the design complexity? For a 2x3 mixed design, do you have enough power in each cell?
 
-### 8. Procedure
+### 9. Qualitative Data Collection and Analysis
+
+**Applies to:** qualitative study, qualitative strand, and an artifact evaluation that uses interviews or observation.
+
+- **Guide.** Draft the interview, observation or diary guide. Check that each question traces back to a research question, that questions are open, and that the guide has been or will be piloted.
+- **Analysis method.** Name the method (reflexive thematic analysis, codebook thematic analysis, grounded theory, content analysis, interaction analysis) and why it fits the research question.
+- **Rigour criteria that match the method.** Inter-rater reliability fits codebook and content approaches. Reflexive TA uses reflexivity practices and never IRR. Grounded theory uses constant comparison and theoretical sampling. A mismatch here is a frequent reviewer complaint.
+- **Data handling.** Recording, transcription, and who sees identifiable data.
+
+### 10. Review Protocol
+
+**Applies to:** literature review.
+
+- **Search strategy.** Databases (ACM DL, IEEE Xplore, Scopus, Web of Science), the exact query strings, the date range, and any snowballing.
+- **Inclusion and exclusion criteria.** Stated before screening, with the reason for each.
+- **Screening.** Stages (title and abstract, then full text), how many screeners, how disagreements are resolved, and an agreement measure if two people screen.
+- **Reporting guideline.** PRISMA 2020 for a systematic review, PRISMA-ScR for a scoping review, or another named guideline, with a flow diagram from records found to records included.
+- **Extraction and synthesis.** What is extracted from each paper and how it is synthesised.
+
+### 11. Procedure
+
+**Applies to:** every study kind except literature review.
+
 - What does a single participant session look like, step by step?
 - Training/practice phase?
 - Task descriptions — are tasks representative of real-world use?
 - Duration of the session
 - Data collection points (when do you administer questionnaires, when do you interview?)
 
-### 9. Ethical Considerations
+### 12. Ethical Considerations
+
+**Applies to:** every study kind except literature review.
+
 - Informed consent procedure
 - Any deception? If so, debriefing plan
 - Data anonymization and storage
 - Participant compensation
 - Risk assessment — any potential harm?
 
-### 10. Researcher Positionality
+### 13. Researcher Positionality
+
+**Applies to:** qualitative study, mixed methods, and participatory or community-based work of any kind.
 
 For qualitative, mixed-methods, participatory, or community-based work, prompt the user to draft a positionality statement. This is increasingly expected at top HCI venues, especially for work involving marginalized populations or where researcher identity intersects with the subject matter.
 
@@ -120,8 +195,8 @@ A good positionality statement is typically 1-2 paragraphs in the Methods sectio
 
 ## How to End
 
-When the design is solid, summarize the full study design in a structured format. Include a **Contribution Framing** section that maps the design to contribution type(s), explains how the design supports that framing, and notes any gaps (e.g., "the evaluation would need X to fully support an empirical contribution"). This is advisory — present it as your read on how the work would be positioned, not a verdict. Then suggest:
-- `/scholark:analysis-plan` to pre-specify the statistical analysis
+When the design is solid, summarize the full study design in a structured format. Open the summary with the study kind, and close it with one line naming the element groups skipped as not applicable (e.g., "Skipped for a qualitative study: variables, design type, counterbalancing, baselines, power."). Include a **Contribution Framing** section that maps the design to contribution type(s), explains how the design supports that framing, and notes any gaps (e.g., "the evaluation would need X to fully support an empirical contribution"). This is advisory. Present it as your read on how the work would be positioned, and leave the final call to the user. Then suggest:
+- `/scholark:analysis-plan` to pre-specify the statistical analysis, when the study kind has a quantitative part
 - `/scholark:study-validator` to run a completeness check
 
 ## Rules

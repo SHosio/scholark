@@ -1,6 +1,6 @@
 ---
 name: paper-review
-description: Review an HCI paper draft for common rejection patterns before submission. Accepts .tex (expected) or .md (fallback). Use when the user says "review my paper", "what would reviewers say", "check my draft", "is this ready to submit", or "pre-submission review".
+description: Review an HCI paper draft for common rejection patterns before submission. Accepts .tex (expected) or .md (fallback). Use when the user says "review my paper", "what would reviewers say", "check my draft", "is this ready to submit", or "pre-submission review". Adapts the methods and results checks to the study kind, and flags machine-sounding prose.
 ---
 
 # Paper Review
@@ -11,7 +11,9 @@ Review an HCI paper draft against the most common reasons papers get rejected fr
 
 ## Step 1: Read the Paper
 
-Read the user's draft file (`.tex` is the expected format; `.md` is acceptable as a fallback). Read it fully before making any judgments. Map the paper's structure: introduction, related work, methods, results, discussion, conclusion.
+Read the user's draft file (`.tex` is the expected format; `.md` is acceptable as a fallback). Follow every `\input{...}` and `\include{...}` from the main file, recursively, and read each included file, since sections often live in separate files and a review of the main file alone misses them. Read it all before making any judgments. Map the paper's structure: introduction, related work, methods, results, discussion, conclusion.
+
+**Name the study kind.** Decide which of six kinds the paper reports (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review) and state it in one line at the top of the review. The methodology and results checks below depend on it. For mixed methods, apply the checks of each strand's kind to that strand.
 
 ## Step 2: Review Against Common Rejection Patterns
 
@@ -44,9 +46,29 @@ Check each of the following. For every issue found, be specific — quote the pr
 
 ### Methodology Transparency
 
-- **Could another researcher replicate the study from this description?** Check for: counterbalancing details, recruitment procedures, exact measures used, analysis steps, task descriptions.
+- **Could another researcher replicate the study from this description?** Check what the study kind needs. For an experiment or survey, counterbalancing details, recruitment procedures, exact measures, analysis steps and task descriptions. For a qualitative study, the sampling rationale, the interview or observation guide, and the analysis steps. For an artifact, enough implementation detail to rebuild it. For a literature review, the search strategy, inclusion criteria, screening and the reporting guideline it follows (such as PRISMA).
 - **Are design rationale choices explained?** Not just what was designed, but why. Why these conditions? Why this measure? Why this population?
 - **For qualitative work:** Is the analytical approach clearly described? Scoping reviews of thematic analysis at CHI repeatedly find that a large share of papers do not describe how themes were developed (see "Using Thematic Analysis in Healthcare HCI at CHI: A Scoping Review", CHI 2023, DOI: 10.1145/3544548.3581203, and "Towards Better Reflexive Thematic Analysis in HCI: A Scoping Review of Practice at CHI", CHI 2026, DOI: 10.1145/3772318.3790417). Is the method used consistently with its epistemological commitments? (E.g., don't claim reflexive TA and then report inter-rater reliability.)
+
+### Results Reporting
+
+Results reporting is checked by study kind, so use the part below that fits. Quote each instance that falls short and give its location.
+
+- **Quantitative results** (controlled experiment, survey study, quantitative strand, artifact with quantitative measures):
+  - Each test is named, with its statistic, degrees of freedom and exact p (e.g., `t(23) = 2.41, p = .024`; `p < .001` is accepted for very small values). A bare "p < .05" or "significant" hides what was found.
+  - Effect sizes are reported with confidence intervals.
+  - Assumption checks are reported, along with what was done when an assumption failed.
+  - Several tests of one question are corrected for multiple comparisons, and the correction is named.
+  - Exclusions are stated with their reasons, and the final N is given for each analysis.
+  - Error bars in figures are defined (SD, SE, or 95% CI) in the caption or text.
+- **Qualitative results** (qualitative study, qualitative strand):
+  - The paper says how themes were developed, beyond naming the method.
+  - Quotes carry participant ids (P3, P11), and the quotes come from a spread of participants.
+  - Counts are used with care. "Most participants" or "8 of 12" can support a claim of prevalence, but in reflexive TA a count is no measure of a theme's importance, and the paper should not imply it is.
+- **Artifact results** (artifact or system with an evaluation):
+  - The evaluation fits the claim. A usability study supports a usability claim, and a claim of better outcomes needs a comparison.
+  - A baseline is present and fair, and the paper says why it was chosen.
+- **Literature review results:** counts from records found to records included, matching the flow diagram of the named reporting guideline.
 
 ### Discussion and Implications
 
@@ -66,6 +88,14 @@ Check each of the following. For every issue found, be specific — quote the pr
 - **Are figures informative?** Figures with captions like "A screenshot" without explaining significance. Missing confidence intervals or error bars in quantitative figures. Missing axis labels or units.
 - **Is the writing accessible to an international audience?** Regional colloquialisms, jargon, or overly complex sentence structures that exclude non-native English speakers.
 - **First impressions:** Missing references, formatting issues, inconsistent terminology. These signal carelessness and color the entire review.
+
+#### Machine-sounding prose
+
+Reviewers increasingly read stock phrasing as a sign of generated or careless text, and it costs the paper trust. Read `../../references/writing/ai-patterns.md` and check the draft against its patterns.
+
+- Name each pattern found, and quote one or two passages that show it, with their location.
+- Rate it **minor revision** when it appears in one place, and **major revision** when it recurs across sections.
+- Point to `/scholark:prose-tighten` for the rewrite. This review names the patterns and leaves the rewriting to that skill.
 
 ### Submission Compliance
 
@@ -104,6 +134,7 @@ Point to relevant skills:
 - `/scholark:literature-blind-spots` if literature gaps were found
 - `/scholark:study-validator` if methodology gaps were found
 - `/scholark:analysis-plan` if analysis issues were found
+- `/scholark:prose-tighten` if machine-sounding prose was found
 
 ## Rules
 
@@ -112,7 +143,7 @@ Point to relevant skills:
 - **Don't invent problems.** If a section is solid, say so and move on. Not every paper has every issue.
 - **Quote the paper.** When flagging an issue, point to the specific passage. "The discussion is weak" is not useful. "The discussion restates that 'participants preferred condition A' but doesn't explain why or what this means for design" is useful.
 - **Distinguish fixable from fatal.** A missing positionality statement is fixable. A fundamental confound in the study design is potentially fatal. Rate accordingly.
-- **Don't flag style preferences.** This is not about your preferred writing style. Focus on issues that would cause rejection.
+- **Don't flag style preferences.** This is not about your preferred writing style. Focus on issues that would cause rejection. The patterns in `ai-patterns.md` count as such an issue, since reviewers react to them.
 - **Ground your review in what top HCI venues actually expect.** Not generic academic writing advice.
 
 ## Citation Accuracy
