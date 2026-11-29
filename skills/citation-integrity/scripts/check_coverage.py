@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Cross-check that every citekey in a citation inventory has a corresponding
-`<citekey>.md` in the context folder.
+Cross-check that every citekey in a citation inventory has a source in the
+context folder, as `<citekey>.md` or `<citekey>.pdf`. When both exist the
+markdown is used.
 
 Usage:
     python3 check_coverage.py <citation-inventory.json> <context-folder> [--bib references.bib]
 
 Output: JSON on stdout with two lists:
     {
-      "covered":   [{"citekey": "...", "occurrences": N, "md_path": "..."}, ...],
+      "covered":   [{"citekey": "...", "occurrences": N,
+                     "source_path": "...", "source_type": "md" | "pdf"}, ...],
       "missing":   [{"citekey": "...", "occurrences": N, "bib_title": "..." | null}, ...]
     }
 
@@ -55,7 +57,7 @@ def load_bib_titles(bib_path: Path) -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("inventory", type=Path, help="JSON from extract_citations.py")
-    ap.add_argument("context_folder", type=Path, help="Directory of <citekey>.md files")
+    ap.add_argument("context_folder", type=Path, help="Directory of <citekey>.md or <citekey>.pdf files")
     ap.add_argument("--bib", type=Path, default=None, help="Optional bibtex file for titles")
     args = ap.parse_args()
 
@@ -72,15 +74,18 @@ def main() -> int:
     bib_titles = load_bib_titles(args.bib) if args.bib and args.bib.exists() else {}
 
     md_set = {p.stem for p in args.context_folder.glob("*.md")}
+    pdf_set = {p.stem for p in args.context_folder.glob("*.pdf")}
 
     covered: list[dict] = []
     missing: list[dict] = []
     for citekey, n in sorted(counts.items()):
-        if citekey in md_set:
+        source_type = "md" if citekey in md_set else "pdf" if citekey in pdf_set else None
+        if source_type:
             covered.append({
                 "citekey": citekey,
                 "occurrences": n,
-                "md_path": str(args.context_folder / f"{citekey}.md"),
+                "source_path": str(args.context_folder / f"{citekey}.{source_type}"),
+                "source_type": source_type,
             })
         else:
             missing.append({

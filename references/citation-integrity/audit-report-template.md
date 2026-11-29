@@ -86,7 +86,7 @@ Patterns that recur across multiple citations and where one root-cause fix resol
 
 ## Coverage
 
-- Citekeys audited (had a local markdown in `<context-folder>/<citekey>.md`): {{N_covered}}.
+- Citekeys audited (had a local `<context-folder>/<citekey>.pdf` or `<citekey>.md`): {{N_covered}}.
 - Citekeys not audited (source markdown was missing; user proceeded without): {{N_not_audited}}.
 - Commented-out citations in the manuscript (excluded from extraction): {{N_commented}}.
 

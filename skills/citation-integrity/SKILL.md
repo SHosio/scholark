@@ -1,13 +1,13 @@
 ---
 name: citation-integrity
-description: Verify every inline citation in an academic paper by spawning one verifier agent per cited source that reads the full paper before judging the claim. Use whenever the user asks for a citation audit, citation integrity check, citation accuracy review, pre-submission citation pass, or anything that involves checking whether the wording around a `\cite{}` actually matches what the cited paper says. Triggers on phrases like "audit my citations", "verify references", "check that my citations are accurate", "make sure I haven't misrepresented any cited work", "citation pre-submission review", "are my citations correct?", "find misleading citations", "find wrong citations", "citation integrity check". The skill expects every cited paper to be available as a markdown file in a context folder, one `.md` per bibtex citekey. If any cited paper is missing the skill stops and warns the user, encouraging them to obtain the source by their own means (institutional access, preprints, contacting authors) or to convert provided PDFs via the bundled `marker_single` wrapper; only with the user's explicit confirmation does it proceed and report those citations as "Not audited (source missing)". The skill never independently fetches sources from the web or scholarly databases. Produces a structured audit report with Verified / Partial / Misleading / Wrong / Unverifiable / Not audited verdicts per claim plus suggested fixes, and a per-paper publication context map as an optional byproduct.
+description: Verify every inline citation in an academic paper by spawning one verifier agent per cited source that reads the full paper before judging the claim. Use whenever the user asks for a citation audit, citation integrity check, citation accuracy review, pre-submission citation pass, or anything that involves checking whether the wording around a `\cite{}` actually matches what the cited paper says. Triggers on phrases like "audit my citations", "verify references", "check that my citations are accurate", "make sure I haven't misrepresented any cited work", "citation pre-submission review", "are my citations correct?", "find misleading citations", "find wrong citations", "citation integrity check". The skill expects every cited paper in a context folder, a PDF or markdown file per citekey (`<citekey>.pdf` or `<citekey>.md`). If any cited paper is missing the skill stops and warns the user, encouraging them to obtain the source by their own means (institutional access, preprints, contacting authors) and place the PDF in the context folder under its citekey; only with the user's explicit confirmation does it proceed and report those citations as "Not audited (source missing)". The skill never independently fetches sources from the web or scholarly databases. Produces a structured audit report with Verified / Partial / Misleading / Wrong / Unverifiable / Not audited verdicts per claim plus suggested fixes, and a per-paper publication context map as an optional byproduct.
 ---
 
 # Citation Integrity
 
-Rigorously verify every inline citation in an academic manuscript. The skill reads each cited paper in full (from local markdown the user has prepared) and checks whether the manuscript's wording matches what the source actually says. Designed for the moment before submission, when soft errors in citation accuracy are most costly to leave in.
+Rigorously verify every inline citation in an academic manuscript. The skill reads each cited paper in full (from the local PDF or markdown the user has prepared) and checks whether the manuscript's wording matches what the source actually says. Designed for the moment before submission, when soft errors in citation accuracy are most costly to leave in.
 
-> **Offline by design.** Unlike `/scholark:literature-blind-spots` and `/scholark:paper-review`, this skill never fetches anything from the web or scholarly databases. The audit is grounded in the source markdown the user has prepared. If a cited paper is not in the context folder, the skill stops and asks the user how to proceed.
+> **Offline by design.** Unlike `/scholark:literature-blind-spots` and `/scholark:paper-review`, this skill never fetches anything from the web or scholarly databases. The audit is grounded in the source files the user has prepared. If a cited paper is not in the context folder, the skill stops and asks the user how to proceed.
 
 This skill is the active enforcer for the policy stated in `../../CITATION-ACCURACY.md`: every claim is grounded in text actually seen in the source paper. Citation-integrity verifies what manuscripts already cite; `literature-blind-spots` finds what they should also cite; `paper-review` flags structural issues. Run all three before submission.
 
@@ -25,7 +25,7 @@ The skill needs three things from the project. Auto-discover where possible; ask
 
 **Manuscript.** Auto-discover the `.tex` file using the same pattern as `prose-tighten`: look for a file containing both `\documentclass{}` and `\begin{document}` in the project root or its immediate subdirectories. If multiple candidates exist, list them and ask. Pandoc Markdown (`.md`) is accepted as a fallback for manuscripts that are not in LaTeX. If neither is found, ask the user.
 
-**Context folder.** A directory containing one `<citekey>.md` per cited paper. Try in order: `context/`, `paper/context/`, then a sibling directory containing many `.md` files named after citekeys. If none of these exist, ask the user where the source markdowns live (or whether they need to be created from PDFs in Step 3).
+**Context folder.** A directory holding one `<citekey>.pdf` or `<citekey>.md` per cited paper. Try in order: `context/`, `paper/context/`, then a sibling directory containing many `.pdf` or `.md` files named after citekeys. If none of these exist, ask the user where the source files live.
 
 **Bibtex file (optional but recommended).** Try `references.bib`, `bibliography.bib`, or the first `.bib` file in the manuscript's directory. Used to surface paper titles when the coverage gate fires and when dispatching the verifier agents. If no `.bib` is found, the skill still runs; titles just appear as the citekey instead.
 
@@ -57,11 +57,13 @@ Run the coverage checker:
 python3 <SKILL_BASE_DIR>/scripts/check_coverage.py <citation-inventory.json> <context-folder> [--bib <references.bib>]
 ```
 
-The script reports which citekeys have a corresponding `<citekey>.md` in the context folder and which do not. With `--bib`, it also surfaces the bibtex title for each missing entry so the user can identify them.
+The script reports which citekeys have a corresponding `<citekey>.pdf` or `<citekey>.md` in the context folder and which do not. Each covered entry carries `source_path` and `source_type` (`pdf` or `md`). When both files exist, the markdown is used. With `--bib`, it also surfaces the bibtex title for each missing entry so the user can identify them.
 
-**The gate is critical.** The audit is most useful when every cited paper has a local markdown. If any markdowns are missing, do not silently proceed and do not attempt any independent lookup (no WebFetch, no DOI resolution, no MCP call). Surface the missing list prominently with bibtex titles and present three options:
+**The gate is critical.** The audit is most useful when every cited paper has a local source. If any sources are missing, do not silently proceed and do not attempt any independent lookup (no WebFetch, no DOI resolution, no MCP call). Surface the missing list prominently with bibtex titles and present three options:
 
-1. **Provide PDFs and convert (strongly recommended).** The user supplies PDFs in a directory plus a mapping JSON of the form `[{"pdf": "wherearewenow.pdf", "citekey": "Riegel2021"}, ...]`. Run:
+1. **Put the PDF into the context folder under the name `<citekey>.pdf` (strongly recommended).** Then re-run Step 3. The verifier reads the PDF directly, so no conversion is needed.
+
+   Converting to markdown is optional, for an author who wants markdown copies. The user supplies PDFs in a directory plus a mapping JSON of the form `[{"pdf": "wherearewenow.pdf", "citekey": "Riegel2021"}, ...]`. Run:
    ```bash
    bash <SKILL_BASE_DIR>/scripts/convert_pdfs.sh <pdf-dir> <mapping.json> <context-folder>
    ```
@@ -69,24 +71,24 @@ The script reports which citekeys have a corresponding `<citekey>.md` in the con
 
 2. **Find the sources first by their own means.** Suggest this explicitly: institutional access, preprint servers, contacting authors. The skill stays out of this loop on purpose; the user has access channels the skill does not.
 
-3. **Proceed without those sources (requires explicit confirmation).** The audit runs on the citekeys that do have markdowns. The missing citekeys' claims appear in the final report under a dedicated `Not audited (source missing)` section with occurrence count and bibtex title. The default disposition is to push back toward options 1 or 2; option 3 is the fallback for the genuine "I cannot get this paper" case.
+3. **Proceed without those sources (requires explicit confirmation).** The audit runs on the citekeys that do have a source file. The missing citekeys' claims appear in the final report under a dedicated `Not audited (source missing)` section with occurrence count and bibtex title. The default disposition is to push back toward options 1 or 2; option 3 is the fallback for the genuine "I cannot get this paper" case.
 
 ## Step 4: Dispatch citation-verifier agents in parallel
 
-Once every citekey either has a local markdown or the user has explicitly accepted option 3, dispatch verifiers.
+Once every citekey either has a local source file or the user has explicitly accepted option 3, dispatch verifiers.
 
-In plain terms: spawn one `citation-verifier` agent per cited paper, all in parallel, in a single message containing one Agent tool call per citekey. Each agent reads the full markdown of its assigned paper and judges every claim where the manuscript cites it. The agent has only the `Read` tool, so it cannot search the web or query any database; the verdict is grounded purely in the source text the user already trusts.
+In plain terms: spawn one `citation-verifier` agent per cited paper, all in parallel, in a single message containing one Agent tool call per citekey. Each agent reads the full PDF or markdown of its assigned paper and judges every claim where the manuscript cites it. The agent has only the `Read` tool, so it cannot search the web or query any database; the verdict is grounded purely in the source text the user already trusts.
 
 **Agent prompt for each citekey.** Include:
 
 - Citekey, full title, venue (short form), and year (from bibtex if available; otherwise leave blank fields explicit).
-- Absolute path to `<context-folder>/<citekey>.md`.
+- The absolute `source_path` from the coverage output, and whether the file is a PDF or markdown (its `source_type`).
 - Numbered list of occurrences, each with manuscript line number, the verbatim claim sentence, and a note when the citation is co-cited with other papers.
 - Reference to the verdict definitions in `../../references/citation-integrity/verdict-rubric.md` (the agent's own prompt body already embeds the core definitions, so the rubric is a deepening reference for borderline cases).
 
 **Optional: include a context-map block.** If the user wants the publication context map byproduct, add a separate instruction block in the agent prompt asking for the per-paper context-map entry in the format of `../../references/citation-integrity/context-map-template.md`. Without that block, the agent returns verdicts only.
 
-**Skip dispatch for citekeys without a markdown.** Those entries appear in the final report under `Not audited (source missing)`. Do not spawn an agent for them.
+**Skip dispatch for citekeys without a source file.** Those entries appear in the final report under `Not audited (source missing)`. Do not spawn an agent for them.
 
 **If a verifier returns malformed output**, re-prompt once with a tighter format constraint. If still malformed, record the affected claims as `Unverifiable` with a "verifier error" note.
 
@@ -123,11 +125,11 @@ Group Wrong and Misleading verdicts first; Partial verdicts last. Skip Verified 
 
 These rules apply on every invocation. They are constraints, not heuristics.
 
-1. **No independent web fetching.** The skill never calls WebFetch, WebSearch, or any scholarly MCP server. If a source is missing, the user provides it via PDF conversion or by other means. This is the boundary that keeps the audit honest.
+1. **No independent web fetching.** The skill never calls WebFetch, WebSearch, or any scholarly MCP server. If a source is missing, the user provides it by placing its PDF in the context folder. This is the boundary that keeps the audit honest.
 
 2. **Hard coverage gate.** Never silently proceed when sources are missing. Surface the missing list with bibtex titles and require explicit user confirmation if the user chooses to proceed without those sources.
 
-3. **Full re-reads of sources.** Every verdict is grounded in text the verifier agent actually read in the source markdown. If a context map already exists from a prior run, the audit ignores it for verification and only consults it for navigation.
+3. **Full re-reads of sources.** Every verdict is grounded in text the verifier agent actually read in the source PDF or markdown. If a context map already exists from a prior run, the audit ignores it for verification and only consults it for navigation.
 
 4. **One verifier per citekey, in parallel.** A paper cited four times is read once; the same agent judges all four occurrences. Co-cited claims (e.g. `\cite{A, B}` for one sentence) appear in both agents' prompts, and each agent independently judges whether its paper supports the claim.
 
@@ -151,17 +153,16 @@ These rules apply on every invocation. They are constraints, not heuristics.
 
 ## Dependencies
 
-- **`marker_single`** (from the `marker-pdf` Python package). Required only when PDFs need to be converted. Install with `pip install marker-pdf`. If missing when needed, the conversion script exits with the install instruction; surface it and do not attempt an alternative.
-- **`jq`** (used inside `convert_pdfs.sh`). Install via the system package manager.
 - **Python 3.8+** for the bundled scripts.
 - A sub-agent-capable environment (Claude Code) for the parallel verifier dispatch.
+- **Optional, for markdown copies only.** `marker_single` (from the `marker-pdf` Python package, `pip install marker-pdf`) and `jq` (from the system package manager), both used by `convert_pdfs.sh`. If missing when needed, the conversion script exits with the install instruction; surface it and do not attempt an alternative.
 
 ## Edge cases
 
 - **Wrong manuscript type.** User points at `.pdf`, `.docx`, etc. Respond: "citation-integrity needs the source `.tex` (or Pandoc Markdown `.md`). Please point me at the source file." No partial work.
 - **No working paper found.** Ask: "I can't find a manuscript in this project. Which file should I audit?"
 - **Multiple candidate papers.** List them and ask the user to pick.
-- **Context folder missing entirely.** Ask the user where source markdowns live, or whether they want to start by converting PDFs via Step 3 option 1.
+- **Context folder missing entirely.** Ask the user where the source files live, or whether they want to start one by placing PDFs named `<citekey>.pdf` in a new `context/` folder.
 - **Citekey case mismatch or typo in context folder.** The coverage check surfaces this. The user fixes the filename and re-runs Step 3.
 - **Manuscript uses an unusual citation syntax.** The extractor covers the LaTeX `\cite*` family, the biblatex `\autocite`, `\parencite`, `\textcite` and `\footcite` families, and Pandoc `[@key]`. Extend `scripts/extract_citations.py` if needed; flag the limitation to the user before extending.
 - **Cited paper genuinely unavailable.** The user takes option 3 in Step 3 and accepts that those citations will be reported as `Not audited (source missing)` rather than verified.
