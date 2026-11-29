@@ -9,9 +9,16 @@ Usage:
     python3 extract_citations.py <manuscript.tex>
     python3 extract_citations.py <manuscript.md> --format markdown
 
-Output: JSON list on stdout. One record per (citekey, occurrence) pair.
+Output: JSON list on stdout. One record per (citekey, occurrence) pair, with
+`file` the file that holds the cite and `line` the line where the cite starts.
 Multi-citekey commands like \\cite{A, B, C} become three rows.
-Commented-out citations in LaTeX (lines whose first non-whitespace char is %) are skipped.
+
+LaTeX: everything after an unescaped % is a comment and is ignored. A cite may
+wrap across lines within a paragraph. \\input, \\include and \\subfile are
+followed. A missing include, a circular include, or an include outside the
+entry file's folder tree is skipped with one warning line on stderr.
+
+Markdown: cites are matched per paragraph, and fenced code blocks are ignored.
 """
 
 from __future__ import annotations
@@ -23,15 +30,24 @@ import sys
 from pathlib import Path
 
 # LaTeX cite commands. Covers \cite, \citep, \citet, \citeauthor, \citeyear,
-# \autocite (biblatex), starred forms, and optional [prenote][postnote] arguments.
+# \autocite, \parencite, \textcite, \footcite (biblatex), starred forms, and optional [prenote][postnote] arguments.
 LATEX_CITE_RE = re.compile(
-    r"\\(?:cite[a-zA-Z]*|autocite[a-zA-Z]*)\*?"  # command name
+    r"\\(?:cite[a-zA-Z]*|autocite[a-zA-Z]*|parencite[a-zA-Z]*|textcite[a-zA-Z]*|footcite[a-zA-Z]*)\*?"  # command name
     r"(?:\s*\[[^\]]*\]){0,2}"                    # optional [pre][post]
     r"\s*\{([^}]+)\}"                            # the {citekeys} group
 )
 
 # Pandoc-Markdown citation forms: [@key], [@key1; @key2], [-@key], [@key, p. 5]
 PANDOC_CITE_RE = re.compile(r"\[(-?@[^\]]+)\]")
+
+# LaTeX include commands. The {name} group is the included file.
+LATEX_INCLUDE_RE = re.compile(r"\\(?:input|include|subfile)\s*\{([^}]+)\}")
+
+# A % that is not escaped by a backslash starts a comment. An even run of
+# backslashes before it (as in \\%) is a line break followed by a comment.
+LATEX_COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
+
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 
 def split_into_sentences(text: str) -> list[str]:
@@ -41,17 +57,16 @@ def split_into_sentences(text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-def claim_sentence_around(line_text: str, match_start: int) -> str:
-    """Return the sentence containing the citation, given the full line text
-    and the character offset where the cite command starts within that line."""
-    sentences = split_into_sentences(line_text)
+def claim_sentence_around(text: str, match_start: int) -> str:
+    """Return the sentence of `text` that holds the character offset `match_start`."""
+    sentences = split_into_sentences(text)
     if len(sentences) == 1:
         return sentences[0]
 
     # Reconstruct character offsets per sentence to find the one containing match_start.
     offset = 0
     for sent in sentences:
-        idx = line_text.find(sent, offset)
+        idx = text.find(sent, offset)
         if idx == -1:
             continue
         end = idx + len(sent)
@@ -61,52 +76,159 @@ def claim_sentence_around(line_text: str, match_start: int) -> str:
     return sentences[-1]  # fallback
 
 
-def parse_latex(path: Path) -> list[dict]:
-    """Walk a LaTeX file. Skip lines whose first non-whitespace char is `%`.
-    Multi-line citations are not currently supported (rare in practice)."""
-    records: list[dict] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line_no, raw in enumerate(f, start=1):
-            stripped = raw.lstrip()
-            if stripped.startswith("%"):
+def strip_comments(text: str) -> str:
+    """Remove each unescaped % to the end of its line. Every newline is kept,
+    so line numbers in the result match the source."""
+    return "\n".join(LATEX_COMMENT_RE.sub(r"\1", line) for line in text.split("\n"))
+
+
+def _paragraphs(lines: list[str], blank: list[bool]) -> list[tuple[str, list[tuple[int, int]]]]:
+    """Group lines into paragraphs (runs of lines not marked blank).
+
+    Returns (text, spans) per paragraph. The text joins the lines with single
+    spaces, with runs of whitespace collapsed. spans holds (offset, line_no)
+    for each line, where offset is where that line begins in the text.
+    """
+    paragraphs = []
+    parts: list[str] = []
+    spans: list[tuple[int, int]] = []
+    length = 0
+
+    def flush():
+        nonlocal parts, spans, length
+        if parts:
+            paragraphs.append((" ".join(parts), spans))
+        parts, spans, length = [], [], 0
+
+    for i, line in enumerate(lines):
+        if blank[i]:
+            flush()
+            continue
+        piece = re.sub(r"\s+", " ", line).strip()
+        if not piece:
+            continue
+        if parts:
+            length += 1  # the joining space
+        spans.append((length, i + 1))
+        parts.append(piece)
+        length += len(piece)
+    flush()
+    return paragraphs
+
+
+def _line_at(spans: list[tuple[int, int]], pos: int) -> int:
+    line_no = spans[0][1]
+    for offset, n in spans:
+        if offset > pos:
+            break
+        line_no = n
+    return line_no
+
+
+def _warn(msg: str) -> None:
+    print(f"warning: {msg}", file=sys.stderr)
+
+
+def _resolve_include(name: str, entry_dir: Path, current_dir: Path) -> Path | None:
+    rel = Path(name.strip())
+    if not rel.suffix:
+        rel = rel.with_suffix(".tex")
+    for base in (entry_dir, current_dir):
+        candidate = base / rel
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _inside(path: Path, folder: Path) -> bool:
+    try:
+        path.relative_to(folder)
+    except ValueError:
+        return False
+    return True
+
+
+def _walk_latex(path: Path, entry_dir: Path, stack: list[Path], records: list[dict]) -> None:
+    raw = path.read_text(encoding="utf-8")
+    raw_lines = raw.split("\n")
+    lines = strip_comments(raw).split("\n")
+    # Blankness comes from the source, so a comment-only line keeps its paragraph together.
+    blank = [not l.strip() for l in raw_lines]
+
+    for text, spans in _paragraphs(lines, blank):
+        events = [(m.start(), "cite", m) for m in LATEX_CITE_RE.finditer(text)]
+        events += [(m.start(), "include", m) for m in LATEX_INCLUDE_RE.finditer(text)]
+        events.sort(key=lambda e: e[0])
+        for pos, kind, m in events:
+            line_no = _line_at(spans, pos)
+            if kind == "cite":
+                claim = claim_sentence_around(text, pos)
+                for raw_key in m.group(1).split(","):
+                    key = raw_key.strip()
+                    if key:
+                        records.append({
+                            "citekey": key,
+                            "file": str(path),
+                            "line": line_no,
+                            "claim_sentence": claim,
+                        })
                 continue
 
-            # Find all cite commands on this line.
-            for m in LATEX_CITE_RE.finditer(raw):
-                citekey_group = m.group(1)
-                claim = claim_sentence_around(raw.rstrip("\n"), m.start())
-                for raw_key in citekey_group.split(","):
-                    key = raw_key.strip()
-                    if not key:
-                        continue
-                    records.append({
-                        "citekey": key,
-                        "file": str(path),
-                        "line": line_no,
-                        "claim_sentence": claim,
-                    })
+            name = m.group(1).strip()
+            where = f"{path}:{line_no}"
+            target = _resolve_include(name, entry_dir, path.parent)
+            if target is None:
+                _warn(f"skipped include {name} at {where}, file not found")
+                continue
+            resolved = target.resolve()
+            if not _inside(resolved, entry_dir.resolve()):
+                _warn(f"skipped include {name} at {where}, outside the folder of the main file")
+                continue
+            if resolved in stack:
+                _warn(f"skipped include {name} at {where}, circular include")
+                continue
+            _walk_latex(target, entry_dir, stack + [resolved], records)
+
+
+def parse_latex(path: Path) -> list[dict]:
+    """Walk a LaTeX file and the files it includes, in document order."""
+    path = Path(path)
+    records: list[dict] = []
+    _walk_latex(path, path.parent, [path.resolve()], records)
     return records
 
 
 def parse_pandoc_markdown(path: Path) -> list[dict]:
-    """Walk a Pandoc-Markdown file. Citations look like [@key] or [@k1; @k2]."""
+    """Walk a Pandoc-Markdown file by paragraph. Citations look like [@key]
+    or [@k1; @k2]. Fenced code blocks are ignored."""
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8").split("\n")
+    blank = []
+    in_fence = False
+    for line in lines:
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            blank.append(True)
+        else:
+            blank.append(in_fence or not line.strip())
+
     records: list[dict] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line_no, raw in enumerate(f, start=1):
-            for m in PANDOC_CITE_RE.finditer(raw):
-                inner = m.group(1)  # e.g. "@key1; @key2, p. 5"
-                # Extract every @citekey token (strip locator tail after first comma).
-                key_tokens = re.findall(r"-?@([A-Za-z0-9_:\-]+)", inner)
-                if not key_tokens:
-                    continue
-                claim = claim_sentence_around(raw.rstrip("\n"), m.start())
-                for key in key_tokens:
-                    records.append({
-                        "citekey": key,
-                        "file": str(path),
-                        "line": line_no,
-                        "claim_sentence": claim,
-                    })
+    for text, spans in _paragraphs(lines, blank):
+        for m in PANDOC_CITE_RE.finditer(text):
+            inner = m.group(1)  # e.g. "@key1; @key2, p. 5"
+            # Extract every @citekey token (strip locator tail after first comma).
+            key_tokens = re.findall(r"-?@([A-Za-z0-9_:\-]+)", inner)
+            if not key_tokens:
+                continue
+            claim = claim_sentence_around(text, m.start())
+            line_no = _line_at(spans, m.start())
+            for key in key_tokens:
+                records.append({
+                    "citekey": key,
+                    "file": str(path),
+                    "line": line_no,
+                    "claim_sentence": claim,
+                })
     return records
 
 

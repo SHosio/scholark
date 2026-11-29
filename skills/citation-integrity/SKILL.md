@@ -41,7 +41,11 @@ python3 <SKILL_BASE_DIR>/scripts/extract_citations.py <manuscript-path>
 
 (Use the `--format markdown` flag for Pandoc Markdown manuscripts.)
 
-The script returns a JSON inventory, one record per (citekey, occurrence) pair, with fields `{citekey, file, line, claim_sentence}`. It handles the LaTeX `\cite`, `\citep`, `\citet`, `\citeauthor`, `\citeyear`, `\autocite` families with their starred and optional-argument variants, expands multi-citekey commands like `\cite{A, B, C}` into three rows, and skips commented-out lines.
+The script returns a JSON inventory, one record per (citekey, occurrence) pair, with fields `{citekey, file, line, claim_sentence}`. `file` is the file that holds the cite and `line` is the line where the cite command starts.
+
+- **Cite commands covered.** The `\cite*` family (`\cite`, `\citep`, `\citet`, `\citeauthor`, `\citeyear` and the rest) and the biblatex `\autocite`, `\parencite`, `\textcite` and `\footcite` families, with starred forms and optional `[prenote][postnote]` arguments. `\nocite` yields no record. In Pandoc Markdown, `[@key]`, `[@k1; @k2]`, `[-@key]` and locators such as `[@key, p. 5]`.
+- **Paragraphs and comments.** Cites are matched per paragraph, so a cite that wraps across lines is found, and the claim sentence is the full sentence that holds it. Everything after an unescaped `%` is a LaTeX comment and is ignored (`\%` stays text). Markdown cites inside fenced code blocks are ignored.
+- **Included files.** The script follows `\input`, `\include` and `\subfile` from the main file, so point it at the main file only. An include that is missing, circular, or outside the main file's folder and its subfolders is skipped, and each skip writes one `warning:` line to stderr. Show every warning line to the user before Step 3, since the cites in a skipped file are absent from the inventory.
 
 Group the inventory by citekey in memory. The next step queries against that grouping.
 
@@ -159,7 +163,7 @@ These rules apply on every invocation. They are constraints, not heuristics.
 - **Multiple candidate papers.** List them and ask the user to pick.
 - **Context folder missing entirely.** Ask the user where source markdowns live, or whether they want to start by converting PDFs via Step 3 option 1.
 - **Citekey case mismatch or typo in context folder.** The coverage check surfaces this. The user fixes the filename and re-runs Step 3.
-- **Manuscript uses an unusual citation syntax.** The extractor covers LaTeX `\cite*` family and Pandoc `[@key]`. Extend `scripts/extract_citations.py` if needed; flag the limitation to the user before extending.
+- **Manuscript uses an unusual citation syntax.** The extractor covers the LaTeX `\cite*` family, the biblatex `\autocite`, `\parencite`, `\textcite` and `\footcite` families, and Pandoc `[@key]`. Extend `scripts/extract_citations.py` if needed; flag the limitation to the user before extending.
 - **Cited paper genuinely unavailable.** The user takes option 3 in Step 3 and accepts that those citations will be reported as `Not audited (source missing)` rather than verified.
 - **Verifier returns malformed output.** Re-prompt once with a tighter format constraint; if still malformed, mark affected claims as `Unverifiable` with a "verifier error" note.
 - **Skill invoked twice on the same manuscript.** Each run writes a new timestamped report. The audit does not remember verdicts across runs; every invocation re-reads every source.
