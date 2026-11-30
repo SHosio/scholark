@@ -6,14 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Scholark is a Claude Code plugin for HCI researchers. It provides research design skills and specialized agents. The plugin is independent of but designed to pair with [Scholark-1](https://github.com/SHosio/scholark-1), a separate MCP server for academic literature search.
 
-**Platform**: Claude Code plugin. Mostly declarative — markdown skill definitions and JSON config. Three skills ship small Python helpers: `prose-tighten` (Flesch diagnostic via `textstat`, for `.tex` and `.md`), `analysis-plan` (power/sample-size calculator via `statsmodels`), and `citation-integrity` (citation extraction, coverage check, PDF conversion wrapper). All three have pytest suites in their `scripts/` folders. Run each from its folder with `uv run --with pytest python -m pytest -q`, adding `--with statsmodels` for `analysis-plan` and `--with textstat` for `prose-tighten`.
+**Platform**: Claude Code plugin. Mostly declarative, with markdown skill definitions and JSON config. Three skills ship small Python helpers: `prose-tighten` (Flesch diagnostic via `textstat`, for `.tex` and `.md`), `analysis-plan` (power/sample-size calculator via `statsmodels`), and `citation-integrity` (citation extraction, coverage check, PDF conversion wrapper). All three have pytest suites in their `scripts/` folders. Run each from its folder with `uv run --with pytest python -m pytest -q`, adding `--with statsmodels` for `analysis-plan` and `--with textstat` for `prose-tighten`.
 
 ## Architecture
 
 ### Three-Agent System
 - **research-ideator** (`agents/research-ideator.md`): Creative idea generation using web search + academic search. Runs on Sonnet.
 - **research-critic** (`agents/research-critic.md`): Adversarial reviewer using academic search only (web search deliberately disabled, with `disallowedTools: WebSearch, WebFetch` in its frontmatter). A thin search result is reported as thin. Runs on Sonnet.
-- **citation-verifier** (`agents/citation-verifier.md`): Read-only verifier dispatched by `citation-integrity`. One agent per cited paper, parallel. `tools: Read` restricts it to the local source files (PDF or markdown) so the no-independent-fetching rule is structural, not just prose. Runs on Sonnet.
+- **citation-verifier** (`agents/citation-verifier.md`): Read-only verifier dispatched by `citation-integrity`. One agent per cited paper, parallel. `tools: Read` restricts it to the local source files (PDF or markdown) so the no-independent-fetching rule is enforced by the tool list as well as the prompt. Runs on Sonnet.
 
 The `research-brainstorm` skill dispatches the two research agents in parallel and synthesizes their outputs. The `citation-integrity` skill fan-outs one `citation-verifier` per citekey and consolidates verdicts into a single audit report.
 
@@ -35,11 +35,11 @@ Scholark-1 MCP is a separate install configured per-project. Skills that need it
 
 ### Sister project: Scholark-1
 
-[Scholark-1](https://github.com/SHosio/scholark-1) lives in a sibling folder named `scholark-1`. It is an MCP server (Python, FastMCP) that searches Semantic Scholar, OpenAlex, Crossref, and Europe PMC in parallel and returns deduplicated paper metadata (four databases; the Europe PMC integration lives in an internal module named `pubmed`, do not count it twice). Scholark (this plugin) and Scholark-1 are designed to work together but install separately. Important file to know: `scholark-1/server.py` defines the MCP tools and their `instructions` block — it is the canonical place where Scholark-1's behavioural rules live (citation integrity, session logging, etc.).
+[Scholark-1](https://github.com/SHosio/scholark-1) lives in a sibling folder named `scholark-1`. It is an MCP server (Python, FastMCP) that searches Semantic Scholar, OpenAlex, Crossref, and Europe PMC in parallel and returns deduplicated paper metadata (four databases; the Europe PMC integration lives in an internal module named `pubmed`, do not count it twice). Scholark (this plugin) and Scholark-1 are designed to work together but install separately. The important file to know is `scholark-1/server.py`, which defines the MCP tools and their `instructions` block. It is the canonical place where Scholark-1's behavioural rules live (citation integrity, session logging, etc.).
 
 ### Session log convention (reproducibility)
 
-Both Scholark-1 and this plugin maintain a per-project session log. Scholark-1 writes to `.scholark-1/session-log.md`; this plugin writes to `.scholark/session-log.md`. The two folders are separate by design — each tool owns its own folder.
+Both Scholark-1 and this plugin maintain a per-project session log. Scholark-1 writes to `.scholark-1/session-log.md`; this plugin writes to `.scholark/session-log.md`. The two folders are separate by design, and each tool owns its own folder.
 
 For this plugin, every skill appends one line per invocation to `.scholark/session-log.md` in the project root, format:
 ```

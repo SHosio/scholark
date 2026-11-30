@@ -42,7 +42,7 @@ The easiest way is through the plugin marketplace, inside any Claude Code sessio
 /plugin install scholark@scholark
 ```
 
-This installs the plugin persistently: it is available in every session and updates when you run `/plugin marketplace update scholark`.
+This installs the plugin persistently. It is available in every session and updates when you run `/plugin marketplace update scholark`.
 
 Alternatively, clone the repo and load it for a single session with the `--plugin-dir` flag:
 
@@ -105,7 +105,7 @@ For mechanical prose tightening (splitting long sentences, cutting fluff, fixing
 
 The plugin's writing rules live in `references/writing/`. `tightening.md` holds the tightening catalogue, and `ai-patterns.md` holds the AI-pattern pass and its 27 patterns. They set three default hard rules (no em-dashes, no antithesis, no explanatory colons). Your own instructions, for example a line in your project's `CLAUDE.md`, can relax them.
 
-Want more control? Edit `CLAUDE.md` with as much or as little style guidance as you like, or add another writing skill to the plugin yourself. That's the beauty of Claude Code: everything is a markdown file you own.
+Want more control? Edit `CLAUDE.md` with as much or as little style guidance as you like, or add another writing skill to the plugin yourself. In Claude Code, everything is a markdown file you own.
 
 ## Workflow
 
@@ -118,24 +118,24 @@ A typical session flows through the skills in order:
 5. **Tighten**: When you have a draft, run `prose-tighten` on the `.tex` or `.md` to clean up sentence-level prose without touching your terminology
 6. **Review**: Run `paper-review` on the tightened draft to catch structural issues reviewers will flag
 7. **Audit**: Run `citation-integrity` once the citation set is stable. Each cited paper is read in full and the manuscript's wording is checked against it
-8. **You**: Read the output. Apply judgment. Decide what stays, what goes, and what needs rethinking. AI can generate options at scale, but taste, conviction, and knowing when something *feels wrong* are yours alone. That's not a limitation of the tool. That's the point.
+8. **You**: Read the output. Apply judgment. Decide what stays, what goes, and what needs rethinking. AI can generate options at scale, but taste, conviction, and knowing when something *feels wrong* are yours alone. The tool is built that way on purpose.
 
 The literature blind spots and citation integrity skills both work independently. Point them at a draft anytime.
 
 ## Citation Accuracy Warning
 
-The citation and literature tools are designed to remove the grunt work: cleaning up BibTeX files, finding DOIs, tracking down missing references. They are not designed to replace reading the papers you cite. If you are doing your job as a researcher and actually engaging with the work you reference, you will catch most errors naturally.
+The citation and literature tools are designed to remove the grunt work, such as cleaning up BibTeX files, finding DOIs and tracking down missing references. You still have to read the papers you cite. If you are doing your job as a researcher and actually engaging with the work you reference, you will catch most errors naturally.
 
-That said: LLMs hallucinate references. A particularly insidious failure mode is Claude "recognizing" a famous researcher's name and substituting it for the actual author, then dismissing correct metadata as a database error. The skills now explicitly instruct Claude to verify online and flag discrepancies to you rather than silently guessing, but no safeguard is foolproof. Verify what you cite.
+That said, LLMs hallucinate references. A particularly insidious failure mode is Claude "recognizing" a famous researcher's name and substituting it for the actual author, then dismissing correct metadata as a database error. The skills now explicitly instruct Claude to verify online and flag discrepancies to you rather than silently guessing, but no safeguard is foolproof. Verify what you cite.
 
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) with plugin support
-- [Scholark-1](https://github.com/SHosio/scholark-1) for literature search features (recommended, not required)
+- [Scholark-1](https://github.com/SHosio/scholark-1) for literature search features (recommended and optional)
 
 ## Philosophy
 
-The skills in this plugin are grounded in established HCI methodology: contribution type frameworks (Wobbrock & Kientz, 2016), current CHI reviewing standards, reflexive thematic analysis (Braun & Clarke), estimation-based statistical reporting, and open science practices. On top of that foundation, the current version reflects the personal opinions and reviewing experience of [Dr. Simo Hosio](https://github.com/SHosio). It is opinionated by design.
+The skills in this plugin are grounded in established HCI methodology, including contribution type frameworks (Wobbrock & Kientz, 2016), current CHI reviewing standards, reflexive thematic analysis (Braun & Clarke), estimation-based statistical reporting, and open science practices. On top of that foundation, the current version reflects the personal opinions and reviewing experience of [Dr. Simo Hosio](https://github.com/SHosio). It is opinionated by design.
 
 **You should adapt it.** Fork the repo, use the skills on your own work, and when something doesn't fit your field or your perspective, tell Claude to change it. The skills are markdown files. Every disagreement is a chance to encode your own expertise. Over time, the plugin becomes a living reflection of your methodology standards.
 
@@ -143,7 +143,7 @@ The skills in this plugin are grounded in established HCI methodology: contribut
 
 This tool can write. It can draft paragraphs, formulate arguments, and produce text that reads like a competent academic paper. That is precisely what makes it dangerous if used thoughtlessly.
 
-**The purpose of academic work is not to produce papers. It is to develop thinking.** The reasoning, the struggle with a messy literature, the slow refinement of an argument: that is the work. A paper is just the artifact that comes out the other end. If you outsource the thinking to an AI and rubber-stamp the output, you are not doing research. You are generating documents. The work will be hollow, and so will your development as a scholar.
+**The purpose of academic work is to develop thinking.** The reasoning, the struggle with a messy literature and the slow refinement of an argument make up the work. A paper is just the artifact that comes out the other end. If you outsource the thinking to an AI and rubber-stamp the output, you are only generating documents. The work will be hollow, and so will your development as a scholar.
 
 AI-assisted science is genuinely exciting. Using these tools to pressure-test your ideas, explore methodological alternatives, catch blind spots, or accelerate tedious structural work is legitimate and powerful. But there is a bright line between *augmenting your thinking* and *replacing it*. You must stay on the right side of that line, and you must be honest with yourself about which side you are on.
 
@@ -153,7 +153,7 @@ AI-assisted science is genuinely exciting. Using these tools to pressure-test yo
 - **Your institution's policy.** Universities and research groups increasingly have their own guidelines on AI use in academic work. Follow them.
 - **Your own ethical standards.** No policy can substitute for your own judgment. If you cannot defend how you used the tool to a colleague, to a reviewer, or to yourself, you should not have used it that way.
 
-The future of AI in research is still being written. Be part of shaping it responsibly, not part of the cautionary tales.
+The future of AI in research is still being written. Help shape it responsibly, and stay out of the cautionary tales.
 
 The author assumes no responsibility for how these tools are used. You are solely accountable for the integrity and ethics of your own research.
 

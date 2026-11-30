@@ -63,7 +63,7 @@ Justification: {{justification}}
 - `{{citekey}}` L{{line}}: {{reason, e.g. external citation count, meta-claim about citation impact}}.
 {{ /for }}
 
-## NOT AUDITED ({{N_not_audited}}). Source markdown was not available; the user chose to proceed without verification.
+## NOT AUDITED ({{N_not_audited}}). The source was not available, and the user chose to proceed without verification.
 
 These citations were not checked against a source paper. They may be perfectly accurate; the audit makes no claim either way. The fix is to obtain the source and re-run the audit.
 
@@ -82,12 +82,12 @@ Patterns that recur across multiple citations and where one root-cause fix resol
 
 ## Style notes (separate from citation accuracy)
 
-{{ if any em-dashes or "not X, but Y" antithesis were observed in the manuscript prose during verification, list them here. Otherwise: "None observed during verification." }}
+{{ if any em-dashes or "not X, but Y" antithesis were observed in the manuscript prose during verification, list them here. Otherwise write "None observed during verification." }}
 
 ## Coverage
 
 - Citekeys audited (had a local `<context-folder>/<citekey>.pdf` or `<citekey>.md`): {{N_covered}}.
-- Citekeys not audited (source markdown was missing; user proceeded without): {{N_not_audited}}.
+- Citekeys not audited (source was missing, and the user proceeded without it): {{N_not_audited}}.
 - Commented-out citations in the manuscript (excluded from extraction): {{N_commented}}.
 
 ## Next steps

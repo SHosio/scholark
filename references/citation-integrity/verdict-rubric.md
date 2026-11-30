@@ -1,8 +1,8 @@
 # Verdict rubric
 
-Six categories the `citation-integrity` audit uses for every claim-occurrence. Five are returned by the `citation-verifier` agent (Verified / Partial / Misleading / Wrong / Unverifiable). The sixth (Not audited) is assigned by the orchestrator when the user has chosen to proceed without a local source markdown for a given citekey.
+Six categories the `citation-integrity` audit uses for every claim-occurrence. Five are returned by the `citation-verifier` agent (Verified / Partial / Misleading / Wrong / Unverifiable). The sixth (Not audited) is assigned by the orchestrator when the user has chosen to proceed without a local source file for a given citekey.
 
-Calibrated against failure modes observed across real HCI manuscripts. When the agent is torn between two verdicts, it should prefer the more severe one. Flagging a false positive is recoverable; silently letting a misleading citation through is not.
+Calibrated against failure modes observed across real HCI manuscripts. When the agent is torn between two verdicts, it should prefer the more severe one. Flagging a false positive is recoverable. Silently letting a misleading citation through is the costly error.
 
 ## Verified
 
@@ -46,13 +46,13 @@ Wrong is rare but always load-bearing. Reviewers who know the cited paper will s
 
 The claim is about something the source paper cannot in principle answer. The canonical case is an external citation count ("cited over 8,000 times"); the paper itself does not know how many times it has been cited, so no amount of reading can confirm the claim. The audit notes this as Unverifiable-from-paper and suggests the author either drop the meta-claim or footnote it with a date-stamped lookup.
 
-Unverifiable differs from "we could not open the source". The source-missing case has its own label (`Not audited`) so the two outcomes have distinct fixes: drop or footnote the meta-claim, versus obtain the source and re-run.
+Unverifiable differs from "we could not open the source". The source-missing case has its own label (`Not audited`) so the two outcomes have distinct fixes. For Unverifiable, drop or footnote the meta-claim. For Not audited, obtain the source and re-run.
 
 Do not collapse Unverifiable into Wrong. The fixes are different.
 
 ## Not audited (source missing)
 
-Assigned only when the user, in the coverage gate, has explicitly chosen to proceed without a local markdown for one or more cited papers. The orchestrator (not the verifier agent) assigns this label after the audit, with the citekey, occurrence count, and bibtex title.
+Assigned only when the user, in the coverage gate, has explicitly chosen to proceed without a local source file for one or more cited papers. The orchestrator (never the verifier agent) assigns this label after the audit, with the citekey, occurrence count, and bibtex title.
 
 This label is a structural acknowledgement that the audit's central contract did not hold for the entry. The label says nothing about whether the citation is correct; the citation may be perfectly fine. The fix is to obtain the source (institutional access, preprint, contact the authors) and re-run, or to drop the citation if it is not load-bearing.
 

@@ -5,11 +5,11 @@ description: Pre-specify the statistical and qualitative analysis plan for a stu
 
 # Analysis Plan
 
-Help the user pre-specify their analysis plan — the exact statistical tests, assumption checks, qualitative coding approach, and mixed methods integration strategy. This should be concrete enough to include in a pre-registration or methods section.
+Help the user pre-specify their analysis plan, covering the exact statistical tests, assumption checks, qualitative coding approach, and mixed methods integration strategy. This should be concrete enough to include in a pre-registration or methods section.
 
 ## How to Work
 
-Walk through the analysis conversationally, one DV at a time. For each dependent variable, specify the complete analysis pipeline: test → assumptions → violations → post-hocs → effect sizes. Don't just name a test — explain why it's the right one for this design.
+Walk through the analysis conversationally, one DV at a time. For each dependent variable, specify the complete analysis pipeline: test → assumptions → violations → post-hocs → effect sizes. Name the test and explain why it's the right one for this design.
 
 ## Sample Size and Power (a priori)
 
@@ -17,7 +17,7 @@ Before test selection, pin down the sample size rationale. A plan that names the
 
 ### Hard rule: power numbers come from the script, never from your head
 
-Compute sample size, achieved power, and minimal detectable effects with the bundled helper. Never approximate, never estimate, never reason about noncentral distributions mentally. If the tool isn't available and the user declines to install its dependency, omit the numbers and note the omission — same policy as the Flesch diagnostic in `prose-tighten`.
+Compute sample size, achieved power, and minimal detectable effects with the bundled helper. Never approximate, never estimate, never reason about noncentral distributions mentally. If the tool isn't available and the user declines to install its dependency, omit the numbers and note the omission, following the same policy as the Flesch diagnostic in `prose-tighten`.
 
 ```bash
 python3 <SKILL_BASE_DIR>/scripts/power.py --test independent-t --effect 0.5 --alpha 0.05 --power 0.8
@@ -27,7 +27,7 @@ python3 <SKILL_BASE_DIR>/scripts/power.py --test independent-t --n 30 --solve ef
 
 Supported: `independent-t` (Cohen's d), `paired-t` (Cohen's dz, also one-sample), `one-way-anova` (Cohen's f), `chi-square` (Cohen's w). Output is JSON with per-group and total N, rounded up per group (G*Power convention). `--n` is the size of each group for `independent-t` and `one-way-anova`, and the total sample for `paired-t` and `chi-square`. For designs the script does not cover (mixed factorial, linear mixed models), recommend G*Power for classical designs or simulation-based power analysis (e.g., the `simr` R package) for mixed models, and have the user report the parameters they used. Do not fill the gap with invented numbers.
 
-**First-run dependency check.** Verify `statsmodels` is importable (`python3 -c "import statsmodels"`). If not, ask the user whether to install it (`python3 -m pip install statsmodels`) or skip the computation. Skipping is fine; fabricating is not.
+**First-run dependency check.** Verify `statsmodels` is importable (`python3 -c "import statsmodels"`). If not, ask the user whether to install it (`python3 -m pip install statsmodels`) or skip the computation. Skipping is fine. Fabricating numbers never is.
 
 ### Where the expected effect size comes from
 
@@ -36,7 +36,7 @@ Supported: `independent-t` (Cohen's d), `paired-t` (Cohen's dz, also one-sample)
 - **Not from a pilot study.** Effect size estimates from small pilots are extremely noisy, and powering a study on them systematically produces underpowered designs (Albers & Lakens, 2018, "When power analyses based on pilot data are biased"). Pilots are for procedure and instrument checks, never for effect size estimation.
 - **Sensitivity analysis when N is fixed.** If the sample size is set by resources (a class, a patient pool), flip the question: given this N, what is the minimal detectable effect (`--solve effect`), and is an effect of that size still worth studying?
 
-One more rule: never plan around post hoc "observed power" computed from collected data. It is a transformation of the p-value and adds no information.
+Never plan around post hoc "observed power" computed from collected data. It is a transformation of the p-value and adds no information.
 
 ## Quantitative Analysis
 
@@ -48,7 +48,7 @@ For each dependent variable, cover:
   - **One IV, two levels, within:** Paired samples t-test (or Wilcoxon signed-rank)
   - **One IV, 3+ levels, between:** One-way ANOVA (or Kruskal-Wallis)
   - **One IV, 3+ levels, within:** Repeated-measures ANOVA (or Friedman)
-  - **Two+ IVs, mixed:** Mixed-design ANOVA (or aligned rank transform — ART). ART (Wobbrock et al., 2011) is widely used in HCI for nonparametric factorial analyses. Use it when assumptions of normality or homogeneity are violated in factorial designs. It ranks the data in a way that preserves interaction effects, unlike simpler rank transforms.
+  - **Two+ IVs, mixed:** Mixed-design ANOVA (or aligned rank transform, ART). ART (Wobbrock et al., 2011) is widely used in HCI for nonparametric factorial analyses. Use it when assumptions of normality or homogeneity are violated in factorial designs. It ranks the data in a way that preserves interaction effects, unlike simpler rank transforms.
   - **Continuous predictors:** Linear regression, linear mixed models
   - **Repeated measures with unbalanced data, trial-level data, or crossed random factors:** Linear mixed models (LMMs) with participants as a random effect (random intercepts at minimum; justify the random-effects structure). Much of quantitative HCI has moved from RM-ANOVA to LMMs because they handle missing observations, per-trial data, and continuous covariates without averaging away variance. If stimuli or tasks are sampled from a larger population (e.g., 8 tasks standing in for "tasks in general"), consider crossed random effects for items too, otherwise generalization claims are limited to those exact items. For non-normal DVs (counts, binary outcomes), generalized linear mixed models (GLMMs). Report how the model was specified and how convergence issues will be handled (e.g., simplify the random-effects structure in a pre-stated order).
   - **Count/categorical DV:** Chi-square, logistic regression, Poisson regression
@@ -67,7 +67,7 @@ A non-significant p-value is not evidence of equivalence, and reviewers increasi
 - **Normality:** Shapiro-Wilk test, Q-Q plots. What to do if violated (transform, use non-parametric alternative, note robustness for large N)
 - **Homogeneity of variance:** Levene's test. Welch's correction if violated
 - **Sphericity (within-subjects):** Mauchly's test. Greenhouse-Geisser or Huynh-Feldt correction if violated
-- **Independence:** Design-level check, not a statistical test
+- **Independence:** A design-level check, with no statistical test
 
 ### Post-hoc Tests
 - When needed (omnibus test significant with 3+ levels)
@@ -93,10 +93,10 @@ A non-significant p-value is not evidence of equivalence, and reviewers increasi
 Every pre-registration template (OSF, AsPredicted) requires these three, and vague exclusion rules are the classic backdoor to p-hacking. An analysis plan without them is not pre-registration-ready, whatever else it covers.
 
 ### Exclusion criteria and outliers
-- **Participant-level exclusions:** exact rules, decided now. Failed attention checks (how many?), completion time below a threshold, self-reported non-compliance, technical failures. State the rule and the threshold, not "obviously careless participants will be removed."
+- **Participant-level exclusions:** exact rules, decided now. Failed attention checks (how many?), completion time below a threshold, self-reported non-compliance, technical failures. State the rule and the threshold. "Obviously careless participants will be removed" is too vague to count as a rule.
 - **Trial/observation-level exclusions:** e.g., "trials with completion time > 3 SD from the participant's mean" or "below 200 ms". Name the method (SD cutoff, MAD, IQR) and whether excluded trials are dropped or winsorized.
 - **Report both ways if in doubt.** If an exclusion rule is debatable, plan to report the analysis with and without exclusions and flag any divergence.
-- **Exclusions must be reported in the paper:** how many, under which rule.
+- **Exclusions must be reported in the paper**, saying how many were excluded and under which rule.
 
 ### Missing data
 - How much missingness is expected, and from what (dropout, skipped items, sensor/logging failures)?
@@ -114,21 +114,21 @@ If the study includes qualitative data (interviews, open-ended responses, think-
 
 ### Coding Approach
 
-Match the method to the research goals. These are not interchangeable — each carries different epistemological commitments:
+Match the method to the research goals. These are not interchangeable. Each carries different epistemological commitments.
 
-- **Reflexive thematic analysis** (Braun & Clarke, 2006; updated 2019, 2024) — The dominant qualitative method in HCI. Inductive or deductive? Semantic or latent? Note: TA is a *family* of methods. Reflexive TA treats themes as constructed through interpretation, not "discovered" or "emergent." Subjectivity is the analytical engine, not a threat.
-- **Content analysis** — Lighter-weight, frequency-based approach. Good for systematic categorization of responses (e.g., open-ended survey questions). Less interpretive depth than thematic analysis, but appropriate when the goal is to quantify qualitative patterns rather than deeply interpret meaning.
-- **Grounded theory** — constant comparison, theoretical sampling, saturation. Use when building theory from data, not testing existing frameworks.
-- **Affinity diagramming** — for design-oriented research, collaborative sense-making
+- **Reflexive thematic analysis** (Braun & Clarke, 2006; updated 2019, 2024). The dominant qualitative method in HCI. Inductive or deductive? Semantic or latent? TA is a *family* of methods. Reflexive TA treats themes as constructed through interpretation, so avoid calling them "discovered" or "emergent." Subjectivity is the analytical engine, and the method treats it as a resource.
+- **Content analysis.** Lighter-weight, frequency-based approach. Good for systematic categorization of responses (e.g., open-ended survey questions). Less interpretive depth than thematic analysis, but appropriate when the goal is to quantify qualitative patterns rather than deeply interpret meaning.
+- **Grounded theory.** Constant comparison, theoretical sampling, saturation. Use it to build theory from data, and pick another method to test an existing framework.
+- **Affinity diagramming.** For design-oriented research and collaborative sense-making.
 
 ### Rigor
 
 Rigor looks different depending on the qualitative approach:
 
-- **For reflexive TA:** Inter-rater reliability (Cohen's kappa, etc.) is **not appropriate** — Braun & Clarke's 2024 RTARG guidelines explicitly state this. Reflexive TA relies on researcher subjectivity as a resource. Quality is assessed through reflexivity, thick description, and coherence, not coder agreement. Do not recommend IRR for reflexive TA.
-- **For content analysis or codebook TA:** Inter-rater reliability IS appropriate — Cohen's kappa or Krippendorff's alpha. How many raters? What threshold? (kappa > 0.7 typically acceptable). Codebook development: initial codes → pilot coding → discussion → refined codebook.
-- **For grounded theory:** Theoretical saturation — how will you determine when to stop? Document the saturation assessment process.
-- **Member checking / triangulation** if applicable — valuable across methods but not universally required.
+- **For reflexive TA:** Inter-rater reliability (Cohen's kappa, etc.) is **not appropriate**, as Braun & Clarke's 2024 RTARG guidelines explicitly state. Reflexive TA relies on researcher subjectivity as a resource. Quality is assessed through reflexivity, thick description, and coherence. Coder agreement plays no part. Do not recommend IRR for reflexive TA.
+- **For content analysis or codebook TA:** Inter-rater reliability IS appropriate, using Cohen's kappa or Krippendorff's alpha. How many raters? What threshold? (kappa > 0.7 typically acceptable). Codebook development: initial codes → pilot coding → discussion → refined codebook.
+- **For grounded theory:** Theoretical saturation. How will you determine when to stop? Document the saturation assessment process.
+- **Member checking / triangulation** if applicable. Valuable across methods but not universally required.
 
 ### Reporting
 - Example quotes with participant identifiers
@@ -171,9 +171,9 @@ Then suggest:
 
 ## Rules
 
-- **Be specific.** Not "run an ANOVA" — specify "2x3 mixed-design ANOVA with interface type (3 levels) as between-subjects factor and task type (2 levels) as within-subjects factor, DV = task completion time in seconds."
+- **Be specific.** Where a vague plan says "run an ANOVA", write "2x3 mixed-design ANOVA with interface type (3 levels) as between-subjects factor and task type (2 levels) as within-subjects factor, DV = task completion time in seconds."
 - **Always specify what to do when assumptions are violated.** This is where most analysis plans fail.
-- **Match the test to the data, not the convention.** If Likert data is better analyzed with ordinal regression than ANOVA, say so.
+- **Match the test to the data, even when convention says otherwise.** If Likert data is better analyzed with ordinal regression than ANOVA, say so.
 - **Don't over-specify.** Cover the planned analyses thoroughly, but don't enumerate every possible exploratory analysis.
 - **Never produce power or sample-size numbers by in-head reasoning.** They come from `scripts/power.py`, from G*Power, or from a simulation the user runs. If none is available, the number is omitted with a note. There is no fallback.
 - **A plan without exclusion rules, missing-data handling, and a stopping rule is incomplete.** Raise these unprompted; users rarely ask for them and pre-registration platforms always do.
@@ -187,10 +187,10 @@ After completing a run, append one line to `.scholark/session-log.md` at the pro
 YYYY-MM-DD HH:MM:SS | analysis-plan | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date — log lines from previous sessions must remain readable later.
+Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
 **On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what was run, on what, and what came out.

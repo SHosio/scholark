@@ -9,7 +9,7 @@ Rigorously verify every inline citation in an academic manuscript. The skill rea
 
 > **Offline by design.** Unlike `/scholark:literature-blind-spots` and `/scholark:paper-review`, this skill never fetches anything from the web or scholarly databases. The audit is grounded in the source files the user has prepared. If a cited paper is not in the context folder, the skill stops and asks the user how to proceed.
 
-This skill is the active enforcer for the policy stated in `../../CITATION-ACCURACY.md`: every claim is grounded in text actually seen in the source paper. Citation-integrity verifies what manuscripts already cite; `literature-blind-spots` finds what they should also cite; `paper-review` flags structural issues. Run all three before submission.
+This skill is the active enforcer for the policy stated in `../../CITATION-ACCURACY.md`, which grounds every claim in text actually seen in the source paper. Citation-integrity verifies what manuscripts already cite; `literature-blind-spots` finds what they should also cite; `paper-review` flags structural issues. Run all three before submission.
 
 ## What the skill produces
 
@@ -69,7 +69,7 @@ The script reports which citekeys have a corresponding `<citekey>.pdf` or `<cite
    ```
    The script wraps `marker_single` (from `pip install marker-pdf`), writes each PDF as `<citekey>.md` with YAML frontmatter (`source_pdf`, `converted_date`, `num_images`), and places a bibkey-named copy of the PDF at `<context-folder>/<citekey>.pdf`. Both the markdown and the PDF end up in the context folder, both named after the citekey. The script never deletes the source PDF. After conversion, re-run Step 3. If `marker_single` or `jq` are missing, the script exits with install instructions; surface them to the user and do not attempt an alternative converter silently.
 
-2. **Find the sources first by their own means.** Suggest this explicitly: institutional access, preprint servers, contacting authors. The skill stays out of this loop on purpose; the user has access channels the skill does not.
+2. **Find the sources first by their own means.** Suggest them explicitly (institutional access, preprint servers, contacting authors). The skill stays out of this loop on purpose; the user has access channels the skill does not.
 
 3. **Proceed without those sources (requires explicit confirmation).** The audit runs on the citekeys that do have a source file. The missing citekeys' claims appear in the final report under a dedicated `Not audited (source missing)` section with occurrence count and bibtex title. The default disposition is to push back toward options 1 or 2; option 3 is the fallback for the genuine "I cannot get this paper" case.
 
@@ -77,7 +77,7 @@ The script reports which citekeys have a corresponding `<citekey>.pdf` or `<cite
 
 Once every citekey either has a local source file or the user has explicitly accepted option 3, dispatch verifiers.
 
-In plain terms: spawn one `citation-verifier` agent per cited paper, all in parallel, in a single message containing one Agent tool call per citekey. Each agent reads the full PDF or markdown of its assigned paper and judges every claim where the manuscript cites it. The agent has only the `Read` tool, so it cannot search the web or query any database; the verdict is grounded purely in the source text the user already trusts.
+Spawn one `citation-verifier` agent per cited paper, all in parallel, in a single message containing one Agent tool call per citekey. Each agent reads the full PDF or markdown of its assigned paper and judges every claim where the manuscript cites it. The agent has only the `Read` tool, so it cannot search the web or query any database; the verdict is grounded purely in the source text the user already trusts.
 
 **Agent prompt for each citekey.** Include:
 
@@ -103,9 +103,9 @@ Consolidate all verifier verdicts into a single audit report at:
 Use the structure in `../../references/citation-integrity/audit-report-template.md`. Key elements:
 
 - **Headline counts** at the top (Wrong / Misleading / Partial / Verified / Unverifiable / Not audited), plus a style-notes line if em-dashes or "not X, but Y" antithesis appeared in the manuscript prose during verification.
-- **Entries grouped by severity**, not by paper. Authors fix top-down by impact.
+- **Entries grouped by severity** across all papers, so authors fix top-down by impact.
 - **Per entry**: manuscript line, exact citation text, source-grounded justification with a short quoted phrase, suggested fix.
-- **Cross-cutting observations** at the end: patterns that recur across multiple citations (e.g. "in N citations we attribute our own synthesis to a source that does not itself make that claim"). These are often the highest-yield findings because fixing one root cause resolves several flagged claims at once.
+- **Cross-cutting observations** at the end, covering patterns that recur across multiple citations (e.g. "in N citations we attribute our own synthesis to a source that does not itself make that claim"). These are often the highest-yield findings because fixing one root cause resolves several flagged claims at once.
 
 After writing the file, summarise the headline counts inline to the user and offer to apply suggested fixes interactively.
 
@@ -123,7 +123,7 @@ Group Wrong and Misleading verdicts first; Partial verdicts last. Skip Verified 
 
 ## Rules
 
-These rules apply on every invocation. They are constraints, not heuristics.
+These rules apply on every invocation. Treat them as hard constraints.
 
 1. **No independent web fetching.** The skill never calls WebFetch, WebSearch, or any scholarly MCP server. If a source is missing, the user provides it by placing its PDF in the context folder. This is the boundary that keeps the audit honest.
 
@@ -137,7 +137,7 @@ These rules apply on every invocation. They are constraints, not heuristics.
 
 6. **Verdicts before fixes.** Phase 6 (apply-fixes) is opt-in and asks per-edit. The skill does not batch-edit the manuscript without per-claim confirmation.
 
-7. **Prose conventions.** The audit report, the context map, and all suggested-fix wording follow the same two rules: no em-dashes (`—`), no "not X, but Y" antithesis. Use periods, commas, parentheses, or rewrites instead. These rules apply only to text the skill writes; the manuscript itself is not silently rewritten, but the skill flags such violations in a small "Style notes" section in the audit report when it spots them in passing.
+7. **Prose conventions.** The audit report, the context map, and all suggested-fix wording follow two rules. They use no em-dashes (the long dash, U+2014) and no "not X, but Y" antithesis. Use periods, commas, parentheses, or rewrites instead. These rules apply only to text the skill writes. The skill never silently rewrites the manuscript. When it spots such violations in the manuscript in passing, it flags them in a small "Style notes" section in the audit report.
 
 8. **Never delete source PDFs.** Converting a PDF to markdown keeps both files. The context folder ends up with `<citekey>.md` and `<citekey>.pdf`, both named after the citekey, and the original PDF in the source directory is left untouched. The skill, the verifier agents, and the apply-fixes pass never remove, move, or overwrite a user's PDF. If disk usage is a concern the user removes their own copies; the skill does not do it for them.
 
@@ -146,7 +146,7 @@ These rules apply on every invocation. They are constraints, not heuristics.
 - `scripts/extract_citations.py`: parses LaTeX and Pandoc Markdown manuscripts for citation occurrences with surrounding claim sentences.
 - `scripts/check_coverage.py`: cross-checks citekeys against the context folder; surfaces bibtex titles for missing sources.
 - `scripts/convert_pdfs.sh`: wraps `marker_single` to convert PDFs to `<citekey>.md` with YAML frontmatter, and keeps a bibkey-named copy of the source PDF at `<citekey>.pdf` in the same folder. Never deletes the source PDF.
-- `../../agents/citation-verifier.md`: the dedicated read-only agent dispatched in Step 4. Self-contained: verdict definitions and per-claim format are embedded in the agent body.
+- `../../agents/citation-verifier.md`: the dedicated read-only agent dispatched in Step 4. It is self-contained, with the verdict definitions and per-claim format embedded in the agent body.
 - `../../references/citation-integrity/verdict-rubric.md`: full rubric with calibration examples. Use for borderline cases the agent surfaces, and as a reference document for the user.
 - `../../references/citation-integrity/audit-report-template.md`: layout for the synthesis report.
 - `../../references/citation-integrity/context-map-template.md`: layout for the optional publication context map byproduct.
@@ -183,7 +183,7 @@ Running this skill earlier is fine, but the audit is most useful once the citati
 
 ## Citation Accuracy
 
-The full policy is in `../../CITATION-ACCURACY.md` at the scholark plugin root. This skill is the active enforcer of the policy's underlying principle: every claim about a cited paper must be grounded in text actually seen in that paper. The pre-output checklist in `CITATION-ACCURACY.md` applies whenever the audit report or context map names an author, title, year, or venue (which come from bibtex and the source markdown's own metadata, copied verbatim). Do not expand initials, do not reconcile conflicting strings across sources, and flag rather than fill when fields are partial or ambiguous.
+The full policy is in `../../CITATION-ACCURACY.md` at the scholark plugin root. This skill is the active enforcer of the policy's underlying principle, that every claim about a cited paper must be grounded in text actually seen in that paper. The pre-output checklist in `CITATION-ACCURACY.md` applies whenever the audit report or context map names an author, title, year, or venue (which come from bibtex and the source markdown's own metadata, copied verbatim). Do not expand initials, do not reconcile conflicting strings across sources, and flag rather than fill when fields are partial or ambiguous.
 
 ## Session log (reproducibility artefact)
 
@@ -194,10 +194,10 @@ After completing a run, append one line to `.scholark/session-log.md` at the pro
 YYYY-MM-DD HH:MM:SS | citation-integrity | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date; log lines from previous sessions must remain readable later.
+Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
 **On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what was run, on what, and what came out.

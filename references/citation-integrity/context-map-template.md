@@ -8,7 +8,7 @@ paper_count: {{N_papers}}
 
 One entry per cited paper. The map is built from full-paper agent reads (the same reads that produced the citation audit). It does not replace the audit; future audit runs ignore the map and re-read the source each time.
 
-Cluster ordering is suggestive, not enforced. Use H2 cluster dividers if the paper has more than roughly 10 cited works.
+Cluster ordering is a suggestion, and nothing enforces it. Use H2 cluster dividers if the paper has more than roughly 10 cited works.
 
 ---
 
@@ -41,5 +41,5 @@ Threads worth following through the manuscript. Each thread names 2 to 4 papers 
 
 Useful for keeping the discussion tight and pre-empting reviewer overreach. Examples:
 
-- "We do not claim that BCTO is conformant with our merge/split. We claim BCTO supplies the principles we adapt."
-- "We do not claim that Condition 3 improves wellbeing. We claim it changes the legibility of the practice description."
+- "BCTO supplies the principles we adapt. Whether BCTO conforms to our merge/split lies outside our claims."
+- "Condition 3 changes the legibility of the practice description. Its effect on wellbeing lies outside our claims."

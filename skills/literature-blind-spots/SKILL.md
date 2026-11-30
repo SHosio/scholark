@@ -181,12 +181,12 @@ Tell the user:
 
 The full policy is in `../../CITATION-ACCURACY.md` at the scholark plugin root. Read it once before producing any citation, and follow its pre-output checklist every time. The non-negotiable rules:
 
-1. Copy metadata verbatim from the database response. Authors, titles, years, venues — paste exactly what the tool returned.
+1. Copy metadata verbatim from the database response. Paste authors, titles, years and venues exactly as the tool returned them.
 2. Never expand initials into given names. `A. Bach` is not `Aaron Bach`, even if you are "pretty sure". The `A.` is the authoritative output.
 3. Never reconcile conflicting name strings from different sources. Present both with their sources and flag `⚠ MANUAL CHECK`.
 4. Never trust a subagent's author strings without re-verifying via `fetch_paper_details`.
 5. DOI metadata wins over your training data. If you "know" the author should be someone else, the metadata is right and you are wrong.
-6. When metadata is partial or ambiguous, flag rather than fill. Returning less information is acceptable; fabricating is not.
+6. When metadata is partial or ambiguous, flag rather than fill. Returning less information is acceptable. Fabricating is never acceptable.
 
 The user is always the final authority on citation accuracy.
 
@@ -199,10 +199,10 @@ After completing a run, append one line to `.scholark/session-log.md` at the pro
 YYYY-MM-DD HH:MM:SS | literature-blind-spots | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date — log lines from previous sessions must remain readable later.
+Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
 **On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what was run, on what, and what came out.

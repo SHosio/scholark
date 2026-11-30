@@ -1,16 +1,16 @@
-# Citation Accuracy — Shared Policy
+# Citation Accuracy (Shared Policy)
 
 This is the authoritative policy on how skills and agents in scholark handle academic metadata (author names, titles, years, venues, DOIs). Any skill or agent that touches citations MUST follow these rules. Individual skill and agent files reference this document rather than duplicating the full text.
 
 ## Why this document exists
 
-A production incident on 2026-04-17 produced fabricated author names ("Aaron Kim Peter Bach" invented from the database string "A. Bach") in a blind-spots HTML report. The failure mode was: a sub-agent returned initials, the main agent expanded them into full given names from "context," and the fabrication was not caught because the main agent did not re-verify against `fetch_paper_details`. The rules below close that class of error.
+A production incident on 2026-04-17 produced fabricated author names ("Aaron Kim Peter Bach" invented from the database string "A. Bach") in a blind-spots HTML report. In that failure, a sub-agent returned initials, the main agent expanded them into full given names from "context," and the fabrication was not caught because the main agent did not re-verify against `fetch_paper_details`. The rules below close that class of error.
 
 ## The Absolute Rules
 
-1. **Copy metadata verbatim from the tool response.** Author names, titles, years, venues — paste exactly what the tool returned. Do not reformat, do not "clean up," do not translate, do not re-case.
+1. **Copy metadata verbatim from the tool response.** Paste author names, titles, years and venues exactly as the tool returned them. Do not reformat, do not "clean up," do not translate, do not re-case.
 
-2. **NEVER expand initials into given names.** If the database returns `A. Bach`, write `A. Bach` — not `Aaron Bach`, not `Andreas Bach`, not `A. K. P. Bach`. Expanding `A.` into a full first name is fabrication, even if you are "pretty sure" who the author is. The `A.` is the authoritative output. Leave it alone.
+2. **NEVER expand initials into given names.** If the database returns `A. Bach`, write `A. Bach`. Never write `Aaron Bach`, `Andreas Bach` or `A. K. P. Bach`. Expanding `A.` into a full first name is fabrication, even if you are "pretty sure" who the author is. The `A.` is the authoritative output. Leave it alone.
 
 3. **NEVER add middle initials, middle names, or honorifics** that the database did not return. Two initials is not three initials.
 
@@ -20,7 +20,7 @@ A production incident on 2026-04-17 produced fabricated author names ("Aaron Kim
 
 6. **NEVER trust a sub-agent's author strings without verifying via `fetch_paper_details`.** Sub-agents can hallucinate too. If a sub-agent returns author names, re-fetch the paper details directly before putting those names in the output.
 
-7. **DOI metadata over gut feeling.** If DOI metadata says the author is Ruth Schmidt and you "know" it should be Albrecht Schmidt — the metadata is right and you are wrong. Never dismiss a metadata mismatch as a "database error."
+7. **DOI metadata over gut feeling.** If DOI metadata says the author is Ruth Schmidt and you "know" it should be Albrecht Schmidt, the metadata is right and you are wrong. Never dismiss a metadata mismatch as a "database error."
 
 8. **When in doubt, go online.** Fetch the actual paper page, the publisher landing page, the DOI resolver. Use every tool at your disposal to find the truth before inventing anything.
 
@@ -28,7 +28,7 @@ A production incident on 2026-04-17 produced fabricated author names ("Aaron Kim
 
 10. **Never auto-correct author names, titles, or years.** Present both versions and ask.
 
-## When the Metadata is Partial or Ambiguous — FLAG, DO NOT FILL
+## When the Metadata is Partial or Ambiguous, FLAG, DO NOT FILL
 
 Any of these conditions require flagging for manual inspection rather than guessing:
 
@@ -43,7 +43,7 @@ Any of these conditions require flagging for manual inspection rather than guess
 
 ```html
 Authors: A. Bach, T. M. Nørgaard, J. Brok, N. van Berkel
-<span class="flag">⚠ MANUAL CHECK — initials only; verify full names against publisher page before citing.</span>
+<span class="flag">⚠ MANUAL CHECK (initials only, verify the full names on the publisher page before citing)</span>
 ```
 
 **How to flag in plain-text output:** include the marker `[MANUAL CHECK: reason]` immediately after the ambiguous field.
@@ -65,8 +65,8 @@ Before emitting any citation or metadata to the user, verify:
 
 ## The Underlying Principle
 
-**The user is always the final authority on citation accuracy. Your job is to surface what the databases actually said, not to produce a polished final citation.** A verbatim-but-ugly citation is always better than a polished-but-fabricated one.
+**The user is always the final authority on citation accuracy. Your job is to surface exactly what the databases said, even when the result is an unpolished citation.** A verbatim-but-ugly citation is always better than a polished-but-fabricated one.
 
 ## Related: claim-level verification
 
-The rules above govern metadata (who wrote it, what it is called, where it was published, what its DOI is). A separate question is whether the manuscript's wording around a citation matches what the cited paper actually says. For that, see `/scholark:citation-integrity`. It dispatches one `citation-verifier` agent per cited paper, reads each source in full from a local context folder, and flags Wrong, Misleading, Partial, Unverifiable, and Not audited citations against the verdict rubric at `references/citation-integrity/verdict-rubric.md`. The two layers are complementary: metadata integrity ensures the citation points at the right paper; citation-integrity ensures the surrounding sentence honestly represents that paper.
+The rules above govern metadata (who wrote it, what it is called, where it was published, what its DOI is). A separate question is whether the manuscript's wording around a citation matches what the cited paper actually says. For that, see `/scholark:citation-integrity`. It dispatches one `citation-verifier` agent per cited paper, reads each source in full from a local context folder, and flags Wrong, Misleading, Partial, Unverifiable, and Not audited citations against the verdict rubric at `references/citation-integrity/verdict-rubric.md`. The two layers complement each other. Metadata integrity ensures the citation points at the right paper, and citation-integrity ensures the surrounding sentence honestly represents that paper.

@@ -115,7 +115,7 @@ For each gap found:
 Open with the study kind in one line, then present results in three sections:
 
 ### What's Solid
-Briefly acknowledge the strong elements. Don't skip this — it helps the user know what NOT to change.
+Briefly acknowledge the strong elements. Don't skip this, since it tells the user what NOT to change.
 
 ### Gaps Found
 For each gap, use:
@@ -125,7 +125,7 @@ Why it matters: [1-2 sentences]
 How to fix: [Concrete suggestion]
 ```
 
-Order by severity — critical first.
+Order by severity, critical first.
 
 ### Summary
 Count only the items that apply to this study kind. A skipped item is neither passed nor a gap.
@@ -141,7 +141,7 @@ Count only the items that apply to this study kind. A skipped item is neither pa
 - **Check everything that applies.** Don't skip an applicable item because it seems obvious, and never raise a gap from an item that does not fit the study kind.
 - **Severity matters.** A missing pilot plan is minor. A confounded IV is critical. Rate accurately.
 - **Don't invent problems.** If the design is solid on a dimension, say so and move on.
-- **Be constructive.** Every gap gets a concrete suggestion, not just a flag.
+- **Be constructive.** Every gap gets a concrete suggestion along with the flag.
 - **Suggest next steps.** If gaps are found, point to which skill can help (e.g., "Use `/scholark:analysis-plan` to specify the missing analysis details").
 
 ## Session log (reproducibility artefact)
@@ -153,10 +153,10 @@ After completing a run, append one line to `.scholark/session-log.md` at the pro
 YYYY-MM-DD HH:MM:SS | study-validator | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date — log lines from previous sessions must remain readable later.
+Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
 **On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what was run, on what, and what came out.

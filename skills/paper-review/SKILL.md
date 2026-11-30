@@ -5,7 +5,7 @@ description: Review an HCI paper draft for common rejection patterns before subm
 
 # Paper Review
 
-Review an HCI paper draft against the most common reasons papers get rejected from top venues (CHI, CSCW, UIST, DIS, TOCHI, IJHCS). This is not copyediting — it is a structural and argumentative review focused on the issues that sink papers in peer review.
+Review an HCI paper draft against the most common reasons papers get rejected from top venues (CHI, CSCW, UIST, DIS, TOCHI, IJHCS). It is a structural and argumentative review focused on the issues that sink papers in peer review, and it leaves copyediting aside.
 
 > **Works best with [Scholark-1](https://github.com/SHosio/scholark-1) MCP.** If scholark-1 tools are available, the review can verify claims against published literature. If not, the review focuses on structural and argumentative issues. Check for scholark-1 availability and inform the user either way.
 
@@ -17,25 +17,25 @@ Read the user's draft file (`.tex` is the expected format; `.md` is acceptable a
 
 ## Step 2: Review Against Common Rejection Patterns
 
-Check each of the following. For every issue found, be specific — quote the problematic passage or point to the exact section. Don't flag issues that aren't there.
+Check each of the following. For every issue found, be specific. Quote the problematic passage or point to the exact section. Don't flag issues that aren't there.
 
 ### Contribution Clarity
 
-- **Is the contribution stated sharply in the introduction?** Not buried, not vague, not just "we present a study of X." Can you state the contribution in one sentence after reading the intro? If you can't, a reviewer can't.
+- **Is the contribution stated sharply in the introduction?** It should be prominent and precise, and say more than "we present a study of X." Can you state the contribution in one sentence after reading the intro? If you can't, a reviewer can't.
 - **What type of contribution is this?** (empirical, artifact, methodological, theoretical, dataset, survey, opinion, replication). Is the paper clear about this? Papers that don't know what they are get rejected.
 - **Is the contribution proportional to the paper length?** A thin contribution stretched across many pages is a top rejection reason (CHI ADR-Contribution).
-- **Why now?** Does the introduction establish timeliness — why this research matters at this moment? If missing, reviewers assume the work repeats what's known.
+- **Why now?** Does the introduction establish timeliness, meaning why this research matters at this moment? If missing, reviewers assume the work repeats what's known.
 
 ### Delta to Prior Art
 
-- **Is the gap between this work and prior art explicitly stated?** Not implied, not left for the reader to infer. The paper should say clearly: "Prior work has done X, but not Y. We do Y."
+- **Is the gap between this work and prior art explicitly stated?** The paper should state it outright and leave nothing for the reader to infer, for example "Prior work has done X. No one has yet done Y. We do Y."
 - **Is the related work engaged with critically, or just listed?** A related work section that merely summarizes prior papers without analyzing how they relate to, contrast with, or build upon each other is a red flag.
 - **Does the paper cite its own prior work transparently?** Failing to position one's own closely related publications is a desk rejection criterion.
 
 ### Research Questions and Answers
 
 - **Are research questions clearly stated?** Where in the paper?
-- **Are the research questions actually answered?** Go through each RQ and check whether the results and discussion explicitly address it. This is one of the most common reviewer complaints — RQs set up in the introduction that are never clearly resolved.
+- **Are the research questions actually answered?** Go through each RQ and check whether the results and discussion explicitly address it. This is one of the most common reviewer complaints, where RQs set up in the introduction are never clearly resolved.
 - **Do the answers match the RQs?** If RQ1 asks "how do users perceive X?" but the results only report task completion times, there's a mismatch.
 
 ### Claims-Evidence Alignment
@@ -47,7 +47,7 @@ Check each of the following. For every issue found, be specific — quote the pr
 ### Methodology Transparency
 
 - **Could another researcher replicate the study from this description?** Check what the study kind needs. For an experiment or survey, counterbalancing details, recruitment procedures, exact measures, analysis steps and task descriptions. For a qualitative study, the sampling rationale, the interview or observation guide, and the analysis steps. For an artifact, enough implementation detail to rebuild it. For a literature review, the search strategy, inclusion criteria, screening and the reporting guideline it follows (such as PRISMA).
-- **Are design rationale choices explained?** Not just what was designed, but why. Why these conditions? Why this measure? Why this population?
+- **Are design rationale choices explained?** The paper should say why each choice was made as well as what was designed. Why these conditions? Why this measure? Why this population?
 - **For qualitative work:** Is the analytical approach clearly described? Scoping reviews of thematic analysis at CHI repeatedly find that a large share of papers do not describe how themes were developed (see "Using Thematic Analysis in Healthcare HCI at CHI: A Scoping Review", CHI 2023, DOI: 10.1145/3544548.3581203, and "Towards Better Reflexive Thematic Analysis in HCI: A Scoping Review of Practice at CHI", CHI 2026, DOI: 10.1145/3772318.3790417). Is the method used consistently with its epistemological commitments? (E.g., don't claim reflexive TA and then report inter-rater reliability.)
 
 ### Results Reporting
@@ -73,7 +73,7 @@ Results reporting is checked by study kind, so use the part below that fits. Quo
 ### Discussion and Implications
 
 - **Is the discussion substantive or formulaic?** A thin discussion that merely restates results is a rejection signal.
-- **Are implications grounded in the paper's own findings?** This is critical — design implications that are not traceable to the empirical findings of this specific paper are a common and serious reviewer complaint. For each implication, check: does the data in this paper actually support this?
+- **Are implications grounded in the paper's own findings?** This is critical. Design implications that are not traceable to the empirical findings of this specific paper are a common and serious reviewer complaint. For each implication, check whether the data in this paper actually supports it.
 - **Are limitations genuine or checkbox?** Shallow limitations sections written to satisfy a perceived requirement rather than genuinely engaging with what the work cannot claim.
 - **Does the paper address both technical and human/social dimensions?** Papers that solve only a technical problem without considering the human context get flagged in HCI.
 
@@ -99,30 +99,30 @@ Reviewers increasingly read stock phrasing as a sign of generated or careless te
 
 ### Submission Compliance
 
-These are not scientific issues, but each one can sink an otherwise strong paper at the desk or in review.
+These issues lie outside the science, and each one can sink an otherwise strong paper at the desk or in review.
 
 - **Generative AI disclosure.** ACM policy permits generative AI in producing a submission but requires full disclosure of what was created with it (text, figures, code, data), typically in the acknowledgments; AI tools cannot be listed as authors. If the conversation or the draft suggests AI-assisted writing or analysis (including Scholark itself), check that the disclosure exists and matches the actual use. Policies differ across publishers and change; prompt the user to re-read the target venue's current policy rather than assuming.
 - **Anonymization (for anonymous review venues).** Self-citations phrased as "in our previous work \cite{...}" instead of third person; acknowledgments, funding, or ethics-approval numbers that identify the institution; links to repositories, OSF projects, or videos whose URLs or metadata deanonymize the authors. Flag each concrete leak with its location.
-- **Figure and document accessibility.** CHI and other ACM venues expect accessible submissions: figures need meaningful alt text, information must not be encoded by color alone, color palettes should be color-blind-safe, and tables should be real tables rather than images. Flag figures whose caption or alt text a screen-reader user could not use to understand the finding.
+- **Figure and document accessibility.** CHI and other ACM venues expect accessible submissions. Figures need meaningful alt text, information must not be encoded by color alone, color palettes should be color-blind-safe, and tables should be real tables rather than images. Flag figures whose caption or alt text a screen-reader user could not use to understand the finding.
 
 ## Step 3: Report
 
 Present the review in this structure:
 
 ### Strengths
-What the paper does well. Be specific — this helps the user know what NOT to change. Reviewers note strengths too.
+What the paper does well. Be specific, since this tells the user what NOT to change. Reviewers note strengths too.
 
 ### Issues Found
 For each issue:
 ```
 **[Issue name]** (severity: likely reject / major revision / minor revision)
 Where: [Section or page where the issue appears]
-What: [Specific description of the problem — quote the paper if possible]
+What: [Specific description of the problem, quoting the paper if possible]
 Why it matters: [What a reviewer would say about this]
 How to fix: [Concrete, actionable suggestion]
 ```
 
-Order by severity — likely reject issues first.
+Order by severity, likely reject issues first.
 
 ### Verdict
 - Issues found: X (Y likely reject, Z major revision, W minor revision)
@@ -139,12 +139,12 @@ Point to relevant skills:
 ## Rules
 
 - **Read the whole paper before judging.** Don't flag something in the introduction that gets resolved later.
-- **Be a constructive Reviewer 2.** Direct and honest, but every critique gets a concrete fix. The goal is to strengthen the paper, not tear it down.
+- **Be a constructive Reviewer 2.** Direct and honest, but every critique gets a concrete fix. The goal is to strengthen the paper, and every critique serves that goal.
 - **Don't invent problems.** If a section is solid, say so and move on. Not every paper has every issue.
 - **Quote the paper.** When flagging an issue, point to the specific passage. "The discussion is weak" is not useful. "The discussion restates that 'participants preferred condition A' but doesn't explain why or what this means for design" is useful.
 - **Distinguish fixable from fatal.** A missing positionality statement is fixable. A fundamental confound in the study design is potentially fatal. Rate accordingly.
 - **Don't flag style preferences.** This is not about your preferred writing style. Focus on issues that would cause rejection. The patterns in `ai-patterns.md` count as such an issue, since reviewers react to them.
-- **Ground your review in what top HCI venues actually expect.** Not generic academic writing advice.
+- **Ground your review in what top HCI venues actually expect.** Generic academic writing advice is no substitute.
 
 ## Citation Accuracy
 
@@ -159,10 +159,10 @@ After completing a run, append one line to `.scholark/session-log.md` at the pro
 YYYY-MM-DD HH:MM:SS | paper-review | one-sentence summary of what ran and what came out
 ```
 
-Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date — log lines from previous sessions must remain readable later.
+Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
 **On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 
-The log is for the user's own reproducibility and reflection: what was run, on what, what came out.
+The log is for the user's own reproducibility and reflection. It records what was run, on what, and what came out.
