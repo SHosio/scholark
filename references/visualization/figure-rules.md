@@ -29,7 +29,7 @@ The field's mix of plot types is line 20%, bar 17%, box 14%, grouped bar 13%, st
 ## Always
 
 - **Say what the intervals are.** Every caption says what the error bars or bands are. About half of the field's plots with error bars never say, and reviewers ask.
-- **Use 95% confidence intervals.** They are the default and the most common kind the field names [32% of plots with error bars, against 9% for standard errors and 8% for standard deviations].
+- **Use 95% confidence intervals.** They are the default and the most common kind the field names [32% of plots with error bars, against 9% for standard errors and 8% for standard deviations]. Give the kit one row per participant in each group, or pass `unit` so it averages repeated trials first. An interval computed over raw trials comes out far too narrow.
 - **Use the kit's palette.** It is safe for colour-blind readers.
 - **Never rest meaning on colour alone.** The first three colours differ in lightness, so up to three groups stay apart in greyscale as plain fills. From the fourth group on, bars and boxes add a hatch. Dots and lines give every group its own marker.
 - **Describe every plot.** Each plot gets a one or two sentence description for `\Description`, which ACM requires.
