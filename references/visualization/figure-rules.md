@@ -6,6 +6,7 @@ The defaults here rest on the figures of 510 award-winning CHI and CSCW papers f
 
 - White background [93% of plots].
 - Bars, lines, box plots and dots with intervals.
+- Error bars on bar, dot and line plots of means [54% carry them].
 - Two or three group colours [64% of coloured plots].
 - Panels side by side when a plot would get crowded [60% of plots have panels].
 - No grid unless it helps reading values [47% use one, so it is the author's choice].
@@ -28,9 +29,9 @@ The field's mix of plot types is line 20%, bar 17%, box 14%, grouped bar 13%, st
 ## Always
 
 - **Say what the intervals are.** Every caption says what the error bars or bands are. About half of the field's plots with error bars never say, and reviewers ask.
-- **Use 95% confidence intervals.** They are the default and the most common kind the field names.
+- **Use 95% confidence intervals.** They are the default and the most common kind the field names [32% of plots with error bars, against 9% for standard errors and 8% for standard deviations].
 - **Use the kit's palette.** It is safe for colour-blind readers.
-- **Never rest meaning on colour alone.** Groups also differ by marker, hatch or a direct label.
+- **Never rest meaning on colour alone.** The first three colours differ in lightness, so up to three groups stay apart in greyscale as plain fills. From the fourth group on, bars and boxes add a hatch. Dots and lines give every group its own marker.
 - **Describe every plot.** Each plot gets a one or two sentence description for `\Description`, which ACM requires.
 
 ## Off unless the author asks
