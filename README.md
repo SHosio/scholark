@@ -19,17 +19,20 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 - `/scholark:paper-review`: Pre-submission review against common rejection patterns at top HCI venues. Adapts its methods checks to the study kind, checks results reporting, and flags machine-sounding prose
 - `/scholark:literature-blind-spots`: Analyze a draft paper for citation gaps and find real papers to fill them. Confirms every paper through Scholark-1, skips papers the draft already cites, and writes an HTML report to `.scholark/reports/literature-blind-spots/`, with unconfirmed web finds under "Unconfirmed leads"
 - `/scholark:prose-tighten`: Tighten prose and remove AI writing tells in a `.tex` or `.md` paper without losing field-specific terminology. Runs a tightening pass (splits long sentences, cuts fluff, fixes nominalizations), an AI-pattern pass, or both. Asks before touching technical terms
+- `/scholark:figure-design`: Make and check plots in the style HCI venues print, from a Quarto notebook, with an editable style kit. Picks the plot for the data, writes the caption note and the `\Description` text, and in Review mode lists every breach of the figure rules by figure number. Covers plots made from data only
 - `/scholark:citation-integrity`: Audit every inline citation in a `.tex` or `.md` manuscript. Expects one `<citekey>.pdf` or `<citekey>.md` per cited paper in a context folder. Follows `\input`, `\include` and `\subfile`. Spawns one verifier per cited paper, reads each source in full, and flags Wrong, Misleading, Partial, Unverifiable, or Not audited citations with suggested fixes. Offline by design
 
 ### What works without Scholark-1
 
-The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, and **citation-integrity** skills work fully on their own. No MCP needed.
+The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, **citation-integrity**, and **figure-design** skills work fully on their own. No MCP needed.
 
 The **research-brainstorm** and **paper-review** skills work partially without Scholark-1. Brainstorm's critic agent loses its ability to ground critiques in published work, and paper-review can't verify claims against literature.
 
 The **literature-blind-spots** skill requires Scholark-1, since it confirms every paper with a details fetch. Without it the skill stops. If you ask it to go on with web search alone, every paper it finds goes under "Unconfirmed leads" for you to check by hand.
 
 The **prose-tighten** skill needs no literature search. It works on `.tex` and `.md` files and reads the plugin's writing rules in `references/writing/`.
+
+The **figure-design** skill needs Python with matplotlib, pandas, numpy and scipy, and Quarto or Jupyter to run the notebook. It asks before installing anything. The defaults follow the plots in 510 award-winning CHI and CSCW papers from 2024 and 2025, plus ACM's template and accessibility rules. Every default can be changed in `references/visualization/figure-rules.md` and in the kit.
 
 ## Install
 
@@ -120,7 +123,7 @@ A typical session flows through the skills in order:
 7. **Audit**: Run `citation-integrity` once the citation set is stable. Each cited paper is read in full and the manuscript's wording is checked against it
 8. **You**: Read the output. Apply judgment. Decide what stays, what goes, and what needs rethinking. AI can generate options at scale, but taste, conviction, and knowing when something *feels wrong* are yours alone. The tool is built that way on purpose.
 
-The literature blind spots and citation integrity skills both work independently. Point them at a draft anytime.
+The literature blind spots and citation integrity skills both work independently. Point them at a draft anytime. `figure-design` works at any point once there is data.
 
 ## Citation Accuracy Warning
 

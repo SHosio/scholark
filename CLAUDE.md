@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Scholark is a Claude Code plugin for HCI researchers. It provides research design skills and specialized agents. The plugin is independent of but designed to pair with [Scholark-1](https://github.com/SHosio/scholark-1), a separate MCP server for academic literature search.
 
-**Platform**: Claude Code plugin. Mostly declarative, with markdown skill definitions and JSON config. Three skills ship small Python helpers: `prose-tighten` (Flesch diagnostic via `textstat`, for `.tex` and `.md`), `analysis-plan` (power/sample-size calculator via `statsmodels`), and `citation-integrity` (citation extraction, coverage check, PDF conversion wrapper). All three have pytest suites in their `scripts/` folders. Run each from its folder with `uv run --with pytest python -m pytest -q`, adding `--with statsmodels` for `analysis-plan` and `--with textstat` for `prose-tighten`.
+**Platform**: Claude Code plugin. Mostly declarative, with markdown skill definitions and JSON config. Four skills ship small Python helpers: `prose-tighten` (Flesch diagnostic via `textstat`, for `.tex` and `.md`), `analysis-plan` (power/sample-size calculator via `statsmodels`), `citation-integrity` (citation extraction, coverage check, PDF conversion wrapper), and `figure-design` (a plotting kit that the skill copies beside a paper's notebook). The first three have pytest suites in their `scripts/` folders. Run each from its folder with `uv run --with pytest python -m pytest -q`, adding `--with statsmodels` for `analysis-plan` and `--with textstat` for `prose-tighten`. The kit has its suite in `skills/figure-design/kit/`. Run it from the repository root with `uv run --no-project --with pytest --with matplotlib --with pandas --with numpy --with scipy --with pypdf pytest skills/figure-design/kit -q`.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ Scholark is a Claude Code plugin for HCI researchers. It provides research desig
 
 The `research-brainstorm` skill dispatches the two research agents in parallel and synthesizes their outputs. The `citation-integrity` skill fan-outs one `citation-verifier` per citekey and consolidates verdicts into a single audit report.
 
-### Eight Skills
+### Nine Skills
 1. **research-brainstorm**: Coordinates the two research agents, produces ranked ideas with risk assessment
 2. **study-design**: Conversational study design formalization (IVs, DVs, design type, sampling, procedure). Covers six study kinds (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review) and asks only about the elements that fit the kind.
 3. **analysis-plan**: Pre-registration-ready statistical analysis specification. Includes a priori power/sample-size computation via `scripts/power.py` (statsmodels, G*Power-compatible output, never computed in-head; for one-way ANOVA the power and sensitivity modes read `--n` per group), data handling rules (exclusions, missing data, stopping rule), and an optional OSF-style pre-registration draft written to `.scholark/reports/analysis-plan/`
@@ -26,12 +26,16 @@ The `research-brainstorm` skill dispatches the two research agents in parallel a
 6. **paper-review**: Pre-submission review against common rejection patterns at top HCI venues (CHI, CSCW, UIST, DIS, TOCHI, IJHCS). Adapts its methods checks to the six study kinds, checks results reporting, and flags machine-sounding prose.
 7. **prose-tighten**: Edits academic prose in `.tex` or `.md` without losing field-specific terminology. Runs a tightening pass (split long sentences, cut fluff, fix nominalizations), an AI-pattern pass, or both, using the writing rules in `references/writing/`. Reports a real Flesch diagnostic via `textstat` and never hallucinates scores.
 8. **citation-integrity**: Audits every inline citation in a `.tex` or `.md` manuscript. The extractor follows `\input`, `\include` and `\subfile`, handles cites wrapped across lines, and ignores comments. Sources sit in a context folder as one `<citekey>.pdf` or `<citekey>.md` per cited paper, and the verifier reads PDFs directly (`marker-pdf` and `jq` are optional). Dispatches one `citation-verifier` per cited paper to read the source in full and judge whether the manuscript's wording matches. Six verdicts (Verified / Partial / Misleading / Wrong / Unverifiable / Not audited) with suggested fixes. Offline by design; never fetches from the web or any database. Active enforcer of the policy in `CITATION-ACCURACY.md`. Reference docs live at repo root under `references/citation-integrity/` (verdict rubric, report and context-map templates).
+9. **figure-design**: Makes and checks plots in the style HCI venues print. Make mode writes the plotting cell in a Quarto or Jupyter notebook with the kit's functions, saves a PDF and a PNG preview, and returns a caption note. Review mode lists breaches of the figure rules by figure number and changes nothing. Plots made from data only. The rules live in `references/visualization/figure-rules.md`, and the kit (`figkit.py` and `hci.mplstyle`) is copied beside the notebook only when absent, so an author's edits survive.
 
 ### Writing rules
 `references/writing/tightening.md` (the tightening catalogue, protected terms and never-touch zones) and `references/writing/ai-patterns.md` (the AI-pattern pass and its 27 patterns) are the plugin's writing rules. `prose-tighten` reads both. They set three default hard rules (no em-dashes, no antithesis, no explanatory colons), and an author's own instructions can relax them.
 
+### Figure rules
+`references/visualization/figure-rules.md` holds the figure defaults (plot choice, palette, caption and description rules), built on the plots in 510 award-winning CHI and CSCW papers and on ACM's accessibility rules. `figure-design` reads it, and `paper-review` points to it. The kit in `skills/figure-design/kit/` implements the rules. An author's own instructions override both.
+
 ### Scholark-1 Dependency
-Scholark-1 MCP is a separate install configured per-project. Skills that need it (literature-blind-spots, research-brainstorm) check for its availability and guide the user to install it if missing. Skills that don't need it (study-design, analysis-plan, study-validator, prose-tighten, citation-integrity) work fully standalone.
+Scholark-1 MCP is a separate install configured per-project. Skills that need it (literature-blind-spots, research-brainstorm) check for its availability and guide the user to install it if missing. Skills that don't need it (study-design, analysis-plan, study-validator, prose-tighten, citation-integrity, figure-design) work fully standalone.
 
 ### Sister project: Scholark-1
 

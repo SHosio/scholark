@@ -85,7 +85,7 @@ Results reporting is checked by study kind, so use the part below that fits. Quo
 
 ### Presentation
 
-- **Are figures informative?** Figures with captions like "A screenshot" without explaining significance. Missing confidence intervals or error bars in quantitative figures. Missing axis labels or units.
+- **Are figures informative?** Hold every plot against `<SKILL_BASE_DIR>/../../references/visualization/figure-rules.md` as well (the `figure-design` skill in Review mode does this in full). Figures with captions like "A screenshot" without explaining significance. Missing confidence intervals or error bars in quantitative figures. Missing axis labels or units.
 - **Is the writing accessible to an international audience?** Regional colloquialisms, jargon, or overly complex sentence structures that exclude non-native English speakers.
 - **First impressions:** Missing references, formatting issues, inconsistent terminology. These signal carelessness and color the entire review.
 
