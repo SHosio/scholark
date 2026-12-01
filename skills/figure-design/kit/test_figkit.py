@@ -16,7 +16,7 @@ import matplotlib as mpl
 import numpy as np
 import pandas as pd
 import pytest
-from matplotlib.container import ErrorbarContainer
+from matplotlib.container import BarContainer, ErrorbarContainer
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from pypdf import PdfReader
@@ -59,6 +59,38 @@ def _main_ax(fig):
 def _bar_heights(fig):
     return [p.get_height() for p in _main_ax(fig).patches
             if isinstance(p, Rectangle)]
+
+
+def _marker_lines(fig):
+    return [ln for ln in _main_ax(fig).lines
+            if ln.get_marker() in figkit.MARKERS]
+
+
+def _drawn_points(fig, chart):
+    if chart == 'bar_ci':
+        return len(_bar_heights(fig))
+    return sum(len(ln.get_xdata()) for ln in _marker_lines(fig))
+
+
+def _with_levels(tidy, k):
+    data = tidy.copy()
+    data['version'] = [f'v{i % k:02d}' for i in range(len(data))]
+    return data
+
+
+def _bar_cues(fig):
+    return [(tuple(c.patches[0].get_facecolor()), c.patches[0].get_hatch()
+             or '') for c in _main_ax(fig).containers
+            if isinstance(c, BarContainer)]
+
+
+def _box_cues(fig):
+    return {(tuple(p.get_facecolor()), p.get_hatch() or '')
+            for p in _main_ax(fig).patches}
+
+
+def _line_cues(fig):
+    return [(ln.get_color(), ln.get_marker()) for ln in _marker_lines(fig)]
 
 
 def _errorbar_segments(fig):
@@ -217,16 +249,33 @@ def test_single_row_group_has_no_error_bar(tidy, chart):
         warnings.simplefilter('error')
         fig = getattr(figkit, chart)(one, 'condition', 'measure')
     assert _errorbar_segments(fig) == 2
+    assert _drawn_points(fig, chart) == 3
+
+
+@pytest.mark.parametrize('chart', ['bar_ci', 'dot_ci'])
+def test_single_row_group_with_hue_has_no_error_bar(tidy, chart):
+    two = tidy.copy()
+    two['device'] = ['phone', 'laptop'] * (len(two) // 2)
+    lone = (two.condition == 'C') & (two.device == 'phone')
+    one = pd.concat([two[~lone], two[lone].head(1)])
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        fig = getattr(figkit, chart)(one, 'condition', 'measure',
+                                     hue='device')
+    assert _errorbar_segments(fig) == 5
+    assert _drawn_points(fig, chart) == 6
 
 
 @pytest.mark.parametrize('chart', ['bar_ci', 'dot_ci'])
 def test_constant_group_has_no_error_bar(tidy, chart):
     const = tidy.copy()
-    const.loc[const.condition == 'C', 'measure'] = 4.0
+    # 0.1 leaves a float-noise standard deviation of about 1e-17.
+    const.loc[const.condition == 'C', 'measure'] = 0.1
     with warnings.catch_warnings():
         warnings.simplefilter('error')
         fig = getattr(figkit, chart)(const, 'condition', 'measure')
     assert _errorbar_segments(fig) == 2
+    assert _drawn_points(fig, chart) == 3
 
 
 def test_nan_rows_are_dropped(tidy):
@@ -245,12 +294,49 @@ def test_eight_hue_levels_warn_about_panels(tidy):
     assert isinstance(fig, Figure)
 
 
-def test_hue_levels_get_distinct_hatches(tidy):
-    two = tidy.copy()
-    two['device'] = ['phone', 'laptop'] * (len(two) // 2)
-    fig = figkit.bar_ci(two, 'condition', 'measure', hue='device')
-    hatches = {p.get_hatch() or '' for p in _main_ax(fig).patches}
-    assert len(hatches) == 2
+@pytest.mark.parametrize('k', [1, 2, 3])
+def test_up_to_three_levels_have_no_hatch(tidy, k):
+    data = _with_levels(tidy, k)
+    bars = figkit.bar_ci(data, 'condition', 'measure', hue='version')
+    boxes = figkit.box(data, 'condition', 'measure', hue='version')
+    assert all(h == '' for _, h in _bar_cues(bars))
+    assert all(h == '' for _, h in _box_cues(boxes))
+    assert all(not h.get_hatch() for h in boxes.legends[0].legend_handles)
+
+
+def test_fourth_level_on_has_hatch(tidy):
+    data = _with_levels(tidy, 5)
+    with pytest.warns(UserWarning, match='panels'):
+        bars = figkit.bar_ci(data, 'condition', 'measure', hue='version')
+        boxes = figkit.box(data, 'condition', 'measure', hue='version')
+    hatches = [h for _, h in _bar_cues(bars)]
+    assert hatches[:3] == ['', '', '']
+    assert all(hatches[3:])
+    box_hatches = [p.get_hatch() or '' for p in _main_ax(boxes).patches]
+    assert sum(1 for h in box_hatches if h) == 2 * 3
+    leg = boxes.legends[0]
+    by_label = dict(zip([t.get_text() for t in leg.get_texts()],
+                        [h.get_hatch() or '' for h in leg.legend_handles]))
+    legend = [by_label[f'v{i:02d}'] for i in range(5)]
+    assert legend[:3] == ['', '', ''] and all(legend[3:])
+
+
+@pytest.mark.parametrize('chart', ['bar_ci', 'box', 'dot_ci', 'line_ci'])
+@pytest.mark.parametrize('k', [2, 4, 7, 12])
+def test_every_level_has_its_own_cue(tidy, chart, k):
+    data = _with_levels(tidy, k)
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', UserWarning)
+        fig = getattr(figkit, chart)(data, 'condition', 'measure',
+                                     hue='version')
+    if chart == 'bar_ci':
+        cues = _bar_cues(fig)
+    elif chart == 'box':
+        cues = list(_box_cues(fig))
+    else:
+        cues = _line_cues(fig)
+    assert len(cues) == k
+    assert len(set(cues)) == k
 
 
 # --- likert and heatmap ---

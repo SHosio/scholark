@@ -24,8 +24,12 @@ from scipy import stats
 # Okabe and Ito colours. The first three differ in lightness, so they also
 # hold apart in greyscale print.
 PALETTE = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00']
-MARKERS = ['o', 's', '^', 'D', 'v', 'P']
-HATCHES = ['', '//', '..', 'xx', '\\\\', '++']
+# Seven markers against six colours, so twelve levels never repeat a pair.
+MARKERS = ['o', 's', '^', 'D', 'v', 'P', 'X']
+# Bars and boxes stay plain for the first PLAIN_HUES levels, since those
+# colours already differ in lightness. Later levels take these in turn.
+HATCHES = ['//', '..', 'xx', '\\\\', '++', 'oo', '--', '||', '**']
+PLAIN_HUES = 3
 
 # Inches. Checked against acmart (\columnwidth and \textwidth) on 2026-12-01.
 WIDTHS_IN = {
@@ -61,6 +65,23 @@ def figsize(template='sigconf', span='column', aspect=0.62):
     return (width, width * aspect)
 
 
+class _QuietFontNotes(logging.Filter):
+    """Drop two harmless fontTools notes printed while subsetting macOS fonts."""
+
+    NOTES = ("'created' timestamp seems very low",
+             'extra bytes in post.stringData array')
+
+    def filter(self, record):
+        return not any(n in record.getMessage() for n in self.NOTES)
+
+
+for _name in ('fontTools.ttLib.tables._h_e_a_d',
+              'fontTools.ttLib.tables._p_o_s_t'):
+    _font_log = logging.getLogger(_name)
+    if not any(isinstance(f, _QuietFontNotes) for f in _font_log.filters):
+        _font_log.addFilter(_QuietFontNotes())
+
+
 def save(fig, path, preview_dir=None, dpi=200):
     """Write the figure as a PDF at `path` and a PNG preview.
 
@@ -78,17 +99,10 @@ def save(fig, path, preview_dir=None, dpi=200):
         if folder:
             os.makedirs(folder, exist_ok=True)
     png = os.path.join(png_dir, stem + '.png')
-    # fontTools logs harmless notes while it subsets system fonts.
-    font_log = logging.getLogger('fontTools')
-    level = font_log.level
-    font_log.setLevel(logging.ERROR)
-    try:
-        with mpl.rc_context():
-            use_style()
-            fig.savefig(pdf)
-            fig.savefig(png, dpi=dpi)
-    finally:
-        font_log.setLevel(level)
+    with mpl.rc_context():
+        use_style()
+        fig.savefig(pdf)
+        fig.savefig(png, dpi=dpi)
     return {'pdf': pdf, 'png': png,
             'caption_note': getattr(fig, 'caption_note', '')}
 
@@ -137,9 +151,12 @@ def _hue_levels(data, hue, hue_order):
 
 
 def _cue(i):
-    """Colour, marker and hatch for the i-th hue level."""
-    return (PALETTE[i % len(PALETTE)], MARKERS[i % len(MARKERS)],
-            HATCHES[i % len(HATCHES)])
+    """Colour, marker and hatch for the i-th hue level.
+
+    The hatch is '' for the first PLAIN_HUES levels.
+    """
+    hatch = '' if i < PLAIN_HUES else HATCHES[(i - PLAIN_HUES) % len(HATCHES)]
+    return PALETTE[i % len(PALETTE)], MARKERS[i % len(MARKERS)], hatch
 
 
 def _offsets(k, total):
@@ -187,8 +204,10 @@ def _intervals(data, x, y, hue, ci, lower, upper, interval_label, kind):
         half = np.nan
         if n >= 2:
             sd = values.std(ddof=1)
-            if sd > 0:
+            # A tolerance, since a constant column can leave float noise.
+            if sd > 1e-9 * max(1.0, abs(mean)):
                 half = stats.t.ppf((1 + ci) / 2, n - 1) * sd / math.sqrt(n)
+        key = key if isinstance(key, tuple) else (key,)
         row = dict(zip(keys, key))
         row.update(mean=mean, lo=mean - half, hi=mean + half)
         rows.append(row)
@@ -371,7 +390,7 @@ def box(data, x, y, hue=None, *, order=None, hue_order=None,
                 positions.append(j + offsets[i])
         if not arrays:
             continue
-        parts = ax.boxplot(
+        ax.boxplot(
             arrays, positions=positions, widths=width * 0.8, whis=1.5,
             patch_artist=True, manage_ticks=False,
             boxprops=dict(facecolor=fill, edgecolor=colour, linewidth=0.8,
