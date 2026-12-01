@@ -168,6 +168,14 @@ def test_save_returns_caption_note(tidy, tmp_path):
     assert out['caption_note'] == fig.caption_note
 
 
+def test_save_ignores_tight_bbox_in_global_rc(tidy, tmp_path):
+    fig = figkit.bar_ci(tidy, 'condition', 'measure')
+    with mpl.rc_context({'savefig.bbox': 'tight'}):
+        out = figkit.save(fig, tmp_path / 'fig.pdf')
+    width = float(PdfReader(out['pdf']).pages[0].mediabox.width)
+    assert abs(width - figkit.WIDTHS_IN[('sigconf', 'column')] * 72) <= 1
+
+
 # --- caption sentences ---
 
 def test_caption_bar_ci(tidy):
@@ -339,6 +347,75 @@ def test_every_level_has_its_own_cue(tidy, chart, k):
     assert len(set(cues)) == k
 
 
+# --- repeated measures ---
+
+@pytest.fixture
+def trials():
+    rng = np.random.default_rng(3)
+    rows = []
+    for p in range(10):
+        offset = rng.normal(0, 1.5)
+        for cond, mu in [('A', 3.0), ('B', 4.0), ('C', 5.0)]:
+            for t in range(20):
+                rows.append({'participant': f'P{p}', 'condition': cond,
+                             'measure': mu + offset + rng.normal(0, 1.0)})
+    return pd.DataFrame(rows)
+
+
+def _errorbar_ends(fig):
+    ends = []
+    for c in _main_ax(fig).containers:
+        if isinstance(c, ErrorbarContainer):
+            for coll in c.lines[2]:
+                for seg in coll.get_segments():
+                    ends.append((seg[0][1], seg[1][1]))
+    return ends
+
+
+@pytest.mark.parametrize('chart', ['bar_ci', 'dot_ci', 'line_ci'])
+def test_unit_matches_per_participant_means(trials, chart):
+    means = (trials.groupby(['condition', 'participant'])['measure'].mean()
+             .reset_index())
+    func = getattr(figkit, chart)
+    kwargs = {'band': False} if chart == 'line_ci' else {}
+    by_unit = func(trials, 'condition', 'measure', unit='participant',
+                   **kwargs)
+    by_means = func(means, 'condition', 'measure', **kwargs)
+    by_rows = func(trials, 'condition', 'measure', **kwargs)
+    if chart == 'bar_ci':
+        assert _bar_heights(by_unit) == pytest.approx(_bar_heights(by_means))
+    else:
+        assert np.concatenate([ln.get_ydata() for ln in _marker_lines(
+            by_unit)]) == pytest.approx(np.concatenate(
+                [ln.get_ydata() for ln in _marker_lines(by_means)]))
+    assert np.array(_errorbar_ends(by_unit)) == pytest.approx(
+        np.array(_errorbar_ends(by_means)))
+    width_unit = [hi - lo for lo, hi in _errorbar_ends(by_unit)]
+    width_rows = [hi - lo for lo, hi in _errorbar_ends(by_rows)]
+    assert all(u > r for u, r in zip(width_unit, width_rows))
+    assert by_unit.caption_note == by_rows.caption_note
+
+
+def test_unit_with_supplied_bounds_raises(summary):
+    summary = summary.assign(participant='P1')
+    with pytest.raises(ValueError):
+        figkit.bar_ci(summary, 'condition', 'mean', lower='lo', upper='hi',
+                      interval_label='95% intervals', unit='participant')
+
+
+def test_box_with_unit_plots_per_participant_means(trials):
+    means = (trials.groupby(['condition', 'participant'])['measure'].mean()
+             .reset_index())
+    by_unit = figkit.box(trials, 'condition', 'measure', unit='participant')
+    by_means = figkit.box(means, 'condition', 'measure')
+    medians = [ln.get_ydata()[0] for ln in _main_ax(by_unit).lines
+               if ln.get_color() == figkit.INK]
+    expected = [ln.get_ydata()[0] for ln in _main_ax(by_means).lines
+                if ln.get_color() == figkit.INK]
+    assert medians == pytest.approx(expected)
+    assert len(medians) == 3
+
+
 # --- likert and heatmap ---
 
 def test_likert_lists_absent_level_and_shares_sum_to_one(likert):
@@ -355,6 +432,34 @@ def test_likert_lists_absent_level_and_shares_sum_to_one(likert):
     assert len(totals) == 2
     for total in totals.values():
         assert total == pytest.approx(1.0)
+
+
+def test_likert_order_sets_groups_top_to_bottom(likert):
+    data, levels = likert
+    fig = figkit.likert_stacked(data, 'answer', 'group', levels=levels,
+                                order=['Tool', 'Baseline'])
+    ax = _main_ax(fig)
+    labels = sorted(ax.get_yticklabels(), key=lambda t: t.get_position()[1])
+    # The y axis is inverted, so the smallest position is drawn on top.
+    assert [t.get_text() for t in labels] == ['Tool', 'Baseline']
+
+
+def test_heatmap_counts_print_without_decimals():
+    m = pd.DataFrame([[12, 3], [0, 7]], index=['a', 'b'], columns=['x', 'y'])
+    texts = sorted(t.get_text() for t in
+                   _main_ax(figkit.heatmap_annotated(m)).texts)
+    assert texts == ['0', '12', '3', '7']
+
+
+def test_heatmap_fractions_print_two_decimals_and_fmt_wins():
+    m = pd.DataFrame([[0.5, 1.0]], index=['a'], columns=['x', 'y'])
+    texts = [t.get_text() for t in
+             _main_ax(figkit.heatmap_annotated(m)).texts]
+    assert texts == ['0.50', '1.00']
+    counts = pd.DataFrame([[12, 3]], index=['a'], columns=['x', 'y'])
+    texts = [t.get_text() for t in _main_ax(
+        figkit.heatmap_annotated(counts, fmt='{:.1f}')).texts]
+    assert texts == ['12.0', '3.0']
 
 
 def test_heatmap_one_text_per_cell():

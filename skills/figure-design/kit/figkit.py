@@ -86,8 +86,9 @@ def save(fig, path, preview_dir=None, dpi=200):
     """Write the figure as a PDF at `path` and a PNG preview.
 
     The PNG gets the same stem and lands in `preview_dir`, or beside the PDF
-    when that is None. Folders are created as needed. The page keeps the
-    template width, so the PDF drops into LaTeX at its true size.
+    when that is None. Folders are created as needed. For a figure made by
+    the kit or sized with figsize(), the page keeps the template width, so
+    the PDF drops into LaTeX at its true size.
     """
     pdf = os.fspath(path)
     stem, ext = os.path.splitext(os.path.basename(pdf))
@@ -168,15 +169,27 @@ def _subset(table, hue, level):
     return table if level is None else table[table[hue] == level]
 
 
-def _intervals(data, x, y, hue, ci, lower, upper, interval_label, kind):
+def _unit_means(data, keys, y, unit):
+    """One row per unit in each group, holding that unit's mean of `y`."""
+    d = data.dropna(subset=keys + [unit, y])
+    return (d.groupby(keys + [unit], sort=False, observed=True)[y].mean()
+            .reset_index())
+
+
+def _intervals(data, x, y, hue, ci, lower, upper, interval_label, kind,
+               unit=None):
     """Mean and interval per group, plus the caption sentence.
 
-    `kind` is 'Error bars' or 'Shaded bands'. A group with one row or with
-    constant values gets no interval (NaN bounds).
+    `kind` is 'Error bars' or 'Shaded bands'. With `unit`, the rows of each
+    unit are averaged first, so the interval runs over units. A group with
+    one row or with constant values gets no interval (NaN bounds).
     """
     keys = [x] + ([hue] if hue is not None else [])
     if (lower is None) != (upper is None):
         raise ValueError('Give both lower and upper, or neither.')
+    if lower is not None and unit is not None:
+        raise ValueError('Supplied lower and upper bounds are final, so '
+                         'leave unit out.')
     if lower is not None:
         if not interval_label:
             raise ValueError('Supplied bounds need interval_label, a phrase '
@@ -195,7 +208,8 @@ def _intervals(data, x, y, hue, ci, lower, upper, interval_label, kind):
 
     if not 0 < ci < 1:
         raise ValueError('ci should lie between 0 and 1, such as 0.95.')
-    d = data.dropna(subset=keys + [y])
+    d = (data.dropna(subset=keys + [y]) if unit is None
+         else _unit_means(data, keys, y, unit))
     rows = []
     for key, group in d.groupby(keys, sort=False, observed=True):
         values = group[y].to_numpy(dtype=float)
@@ -274,15 +288,17 @@ def _positions(table, x, xs, offset):
 def bar_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
            interval_label=None, order=None, hue_order=None,
            template='sigconf', span='column', xlabel=None, ylabel=None,
-           grid=False, aspect=0.62):
+           grid=False, aspect=0.62, unit=None):
     """Bars of the mean per group with an interval.
 
     The kit computes the t interval of the mean at level `ci`, or takes
     `lower` and `upper` columns from a summary frame (one row per group)
     together with `interval_label`.
+    The data needs one row per participant in each group, and `unit`
+    averages repeated rows first.
     """
     table, note = _intervals(data, x, y, hue, ci, lower, upper,
-                             interval_label, 'Error bars')
+                             interval_label, 'Error bars', unit)
     xs = _order(data[x], order)
     levels = _hue_levels(data, hue, hue_order)
     offsets, width = _offsets(len(levels), 0.8)
@@ -304,10 +320,14 @@ def bar_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
 def dot_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
            interval_label=None, order=None, hue_order=None,
            template='sigconf', span='column', xlabel=None, ylabel=None,
-           grid=False, aspect=0.62):
-    """Dots at the mean per group with an interval, as bar_ci."""
+           grid=False, aspect=0.62, unit=None):
+    """Dots at the mean per group with an interval, as bar_ci.
+
+    The data needs one row per participant in each group, and `unit`
+    averages repeated rows first.
+    """
     table, note = _intervals(data, x, y, hue, ci, lower, upper,
-                             interval_label, 'Error bars')
+                             interval_label, 'Error bars', unit)
     xs = _order(data[x], order)
     levels = _hue_levels(data, hue, hue_order)
     offsets, _ = _offsets(len(levels), 0.4)
@@ -328,15 +348,18 @@ def dot_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
 def line_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
             interval_label=None, order=None, hue_order=None,
             template='sigconf', span='column', xlabel=None, ylabel=None,
-            grid=False, band=True, aspect=0.62):
+            grid=False, band=True, aspect=0.62, unit=None):
     """Lines through the mean per x with a shaded band or error bars.
 
     A numeric `x` keeps its values on the axis. Any other `x`, or one given
-    an `order`, is spaced evenly as categories.
+    an `order`, is spaced evenly as categories. With a numeric `x` and
+    `band=False`, the error bars of all hue levels share each x and overlap.
+    The data needs one row per participant in each group, and `unit`
+    averages repeated rows first.
     """
     kind = 'Shaded bands' if band else 'Error bars'
     table, note = _intervals(data, x, y, hue, ci, lower, upper,
-                             interval_label, kind)
+                             interval_label, kind, unit)
     numeric = order is None and pd.api.types.is_numeric_dtype(data[x])
     xs = _order(data[x], order)
     levels = _hue_levels(data, hue, hue_order)
@@ -369,10 +392,15 @@ def line_ci(data, x, y, hue=None, *, ci=0.95, lower=None, upper=None,
 @_styled
 def box(data, x, y, hue=None, *, order=None, hue_order=None,
         template='sigconf', span='column', xlabel=None, ylabel=None,
-        grid=False, aspect=0.62):
-    """Box plots per group, with whiskers at 1.5 times the IQR."""
+        grid=False, aspect=0.62, unit=None):
+    """Box plots per group, with whiskers at 1.5 times the IQR.
+
+    The data needs one row per participant in each group. With `unit`, the
+    boxes show each unit's mean, so repeated rows are averaged first.
+    """
     keys = [x] + ([hue] if hue is not None else [])
-    d = data.dropna(subset=keys + [y])
+    d = (data.dropna(subset=keys + [y]) if unit is None
+         else _unit_means(data, keys, y, unit))
     xs = _order(data[x], order)
     levels = _hue_levels(data, hue, hue_order)
     offsets, width = _offsets(len(levels), 0.8)
@@ -410,20 +438,21 @@ def box(data, x, y, hue=None, *, order=None, hue_order=None,
 
 
 @_styled
-def likert_stacked(data, response, group=None, *, levels,
+def likert_stacked(data, response, group=None, *, levels, order=None,
                    template='sigconf', span='column', xlabel=None,
                    aspect=None):
     """One horizontal bar per group with the share of each response level.
 
     `levels` is the ordered list of response labels, from the first to the
-    last. Levels nobody chose still appear in the legend.
+    last. Levels nobody chose still appear in the legend. `order` lists the
+    groups from top to bottom, as in the other charts.
     """
     levels = list(levels)
     d = data.dropna(subset=[response] + ([group] if group else []))
     unknown = sorted(set(d[response]) - set(levels), key=str)
     if unknown:
         raise ValueError(f'Responses not in levels: {unknown}.')
-    groups = [None] if group is None else _order(d[group], None)
+    groups = [None] if group is None else _order(d[group], order)
     shares = []
     for g in groups:
         answers = d[response] if g is None else d.loc[d[group] == g, response]
@@ -466,15 +495,20 @@ def _text_colour(rgba):
 
 
 @_styled
-def heatmap_annotated(matrix, *, fmt='{:.2f}', template='sigconf',
+def heatmap_annotated(matrix, *, fmt=None, template='sigconf',
                       span='column', xlabel=None, ylabel=None, aspect=None):
     """A heatmap of a pandas frame with every cell's number printed in it.
 
     Values that cross zero get a diverging scale centred on zero, and other
-    values a light to dark blue scale. Empty (NaN) cells stay blank.
+    values a light to dark blue scale. Empty (NaN) cells stay blank. With
+    `fmt` left as None, a matrix of whole numbers (counts) prints with no
+    decimals and any other matrix with two.
     """
     values = matrix.to_numpy(dtype=float)
     finite = values[np.isfinite(values)]
+    if fmt is None:
+        whole = finite.size and np.all(finite == np.round(finite))
+        fmt = '{:.0f}' if whole else '{:.2f}'
     lo, hi = (finite.min(), finite.max()) if finite.size else (0.0, 1.0)
     if lo < 0 < hi:
         bound = max(-lo, hi)
