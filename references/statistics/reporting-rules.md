@@ -24,7 +24,7 @@ For each research question, the paper gives these and stops.
 - **Descriptives for each condition.** Mean and standard deviation [42%], or median and interquartile range when the test works on ranks [13%]. In the sentence for two or three conditions, in a table beyond that.
 - **One test, named, with its statistic, degrees of freedom and exact p.** For example `t(23) = 2.41, p = .024`. Write `p < .001` for very small values.
 - **One effect size for each test that answers a research question** [43%]. No interval around it.
-- **The correction, named once** in the sentence that introduces the comparisons [44% mention a correction].
+- **The correction, named once** in the sentence that introduces the comparisons [44% mention a correction]. After a correction, the paper gives the adjusted p values alone.
 - **Post-hoc comparisons.** The pairs that differ go in the sentence, and the rest get one clause. Use a table when there are more than about six pairs.
 - **A planned test that found nothing.** Reported as briefly and as plainly as one that found something.
 
