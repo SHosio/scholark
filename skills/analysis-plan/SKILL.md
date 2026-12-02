@@ -79,7 +79,6 @@ A non-significant p-value is not evidence of equivalence, and reviewers increasi
 - **ANOVA:** Partial eta-squared or generalized eta-squared
 - **Chi-square:** Cramér's V
 - **Regression:** R², adjusted R²
-- Always report confidence intervals for effect sizes when possible
 - **Compute an effect size and its confidence interval for every test.** The analysis keeps both. How much of that reaches the paper is a separate question, covered under "What goes in the paper" below.
 - **Avoid relying on Cohen's generic benchmarks** (small=0.2/0.01, medium=0.5/0.06, large=0.8/0.14). These are rules of thumb that don't map well to HCI-specific domains. Instead, derive expected effect sizes from comparable published studies. If the user needs domain-specific benchmarks, point them to Ortloff et al. (2025) "Small, Medium, Large? A Meta-Study of Effect Sizes at CHI."
 
@@ -95,7 +94,7 @@ Every pre-registration template (OSF, AsPredicted) requires these three, and vag
 ### Exclusion criteria and outliers
 - **Participant-level exclusions:** exact rules, decided now. Failed attention checks (how many?), completion time below a threshold, self-reported non-compliance, technical failures. State the rule and the threshold. "Obviously careless participants will be removed" is too vague to count as a rule.
 - **Trial/observation-level exclusions:** e.g., "trials with completion time > 3 SD from the participant's mean" or "below 200 ms". Name the method (SD cutoff, MAD, IQR) and whether excluded trials are dropped or winsorized.
-- **Report both ways if in doubt.** If an exclusion rule is debatable, plan to report the analysis with and without exclusions and flag any divergence.
+- **Report both ways if in doubt.** If an exclusion rule is debatable, plan to run the analysis with and without the exclusion. The paper reports the second run only when it changes the conclusion.
 - **Exclusions must be reported in the paper**, saying how many were excluded and under which rule.
 
 ### Missing data
