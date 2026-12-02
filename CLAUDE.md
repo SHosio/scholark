@@ -34,6 +34,9 @@ The `research-brainstorm` skill dispatches the two research agents in parallel a
 ### Figure rules
 `references/visualization/figure-rules.md` holds the figure defaults (plot choice, palette, caption and description rules), built on the plots in 510 award-winning CHI and CSCW papers and on ACM's accessibility rules. `figure-design` reads it, and `paper-review` points to it. The kit in `skills/figure-design/kit/` implements the rules. An author's own instructions override both.
 
+### Reporting rules
+`references/statistics/reporting-rules.md` says how much of a statistical analysis a paper reports. The analysis itself stays strict (every assumption check, effect size, interval and alternative test), and the paper carries the level that 510 award-winning CHI and CSCW papers print. `analysis-plan` and `paper-review` read it. An author's own instructions override it.
+
 ### Scholark-1 Dependency
 Scholark-1 MCP is a separate install configured per-project. Skills that need it (literature-blind-spots, research-brainstorm) check for its availability and guide the user to install it if missing. Skills that don't need it (study-design, analysis-plan, study-validator, prose-tighten, citation-integrity, figure-design) work fully standalone.
 

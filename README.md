@@ -34,6 +34,8 @@ The **prose-tighten** skill needs no literature search. It works on `.tex` and `
 
 The **figure-design** skill needs Python with matplotlib, pandas, numpy and scipy, and Quarto or Jupyter to run the notebook. It asks before installing anything. The defaults follow the plots in 510 award-winning CHI and CSCW papers from 2024 and 2025, plus ACM's template and accessibility rules. Every default can be changed in `references/visualization/figure-rules.md` and in the kit.
 
+The statistics follow one rule. The analysis is strict and the paper is brief. `analysis-plan` plans every check, and `references/statistics/reporting-rules.md` says how much of the analysis a paper reports, set to the level of the same 510 award-winning papers. Ask for more whenever a venue or a reviewer wants it.
+
 ## Install
 
 ### 1. Install the plugin

@@ -80,7 +80,7 @@ A non-significant p-value is not evidence of equivalence, and reviewers increasi
 - **Chi-square:** Cramér's V
 - **Regression:** R², adjusted R²
 - Always report confidence intervals for effect sizes when possible
-- **Report effect sizes and confidence intervals as the primary result, with p-values as supplementary.** The HCI community is moving toward estimation-based reporting.
+- **Compute an effect size and its confidence interval for every test.** The analysis keeps both. How much of that reaches the paper is a separate question, covered under "What goes in the paper" below.
 - **Avoid relying on Cohen's generic benchmarks** (small=0.2/0.01, medium=0.5/0.06, large=0.8/0.14). These are rules of thumb that don't map well to HCI-specific domains. Instead, derive expected effect sizes from comparable published studies. If the user needs domain-specific benchmarks, point them to Ortloff et al. (2025) "Small, Medium, Large? A Meta-Study of Effect Sizes at CHI."
 
 ### Multiple Comparisons
@@ -168,6 +168,12 @@ Mark any field the conversation did not cover as `[NOT YET SPECIFIED]` rather th
 
 Then suggest:
 - `/scholark:study-validator` to check if anything is missing from the overall study design
+
+## What goes in the paper
+
+The plan is strict, and the analysis that follows it runs every check and keeps every number. The paper reports less than the analysis holds. Before you say how a result will be written up, read `<SKILL_BASE_DIR>/../../references/statistics/reporting-rules.md` and follow it. By default a paper gives, for each research question, the descriptives, one named test with its statistic and p, one effect size, and the correction named once. Assumption statistics, confidence intervals around effect sizes, alternative tests and exploratory analyses stay in the analysis unless the user asks for them in the paper.
+
+Tell the user in one line that the plan covers more than the paper will show, and that the rest is ready when a reviewer or a venue asks for it. A pre-registration lists the full plan either way.
 
 ## Rules
 

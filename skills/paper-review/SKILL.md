@@ -56,8 +56,9 @@ Results reporting is checked by study kind, so use the part below that fits. Quo
 
 - **Quantitative results** (controlled experiment, survey study, quantitative strand, artifact with quantitative measures):
   - Each test is named, with its statistic, degrees of freedom and exact p (e.g., `t(23) = 2.41, p = .024`; `p < .001` is accepted for very small values). A bare "p < .05" or "significant" hides what was found.
-  - Effect sizes are reported with confidence intervals.
-  - Assumption checks are reported, along with what was done when an assumption failed.
+  - Each test that answers a research question has an effect size. A missing confidence interval around it is no fault at HCI venues, so mention it at most as an optional addition.
+  - The paper says why its tests fit. An assumption check needs a clause only where it decided the choice of test. Never ask for a list of assumption statistics.
+  - For how much statistical detail a paper should carry, follow `<SKILL_BASE_DIR>/../../references/statistics/reporting-rules.md`. Flag detail beyond it as a possible cut, and flag only what falls short of it as a fault.
   - Several tests of one question are corrected for multiple comparisons, and the correction is named.
   - Exclusions are stated with their reasons, and the final N is given for each analysis.
   - Error bars in figures are defined (SD, SE, or 95% CI) in the caption or text.
