@@ -1,6 +1,6 @@
 {
   "name": "scholark",
-  "description": "Research intelligence for HCI researchers. Research brainstorming, study design, analysis planning, study validation, literature blind spots, paper review, figure design, prose tightening, and citation integrity",
+  "description": "Research intelligence for HCI researchers. A conductor for the whole paper, research brainstorming, study design, analysis planning, data analysis, study validation, literature blind spots, paper review, figure design, prose tightening, and citation integrity",
   "owner": {
     "name": "Simo Hosio",
     "url": "https://github.com/SHosio"
@@ -9,7 +9,7 @@
     {
       "name": "scholark",
       "source": "./",
-      "description": "Research intelligence suite for HCI researchers. Research brainstorming, study design, analysis planning with real power calculations, study validation, literature blind spots, paper review, prose tightening and AI-pattern removal, and citation integrity auditing",
+      "description": "Research intelligence suite for HCI researchers. A conductor that interviews you, keeps a brief for each paper and leads the work, plus research brainstorming, study design, analysis planning with real power calculations, data analysis in reproducible notebooks, study validation, literature blind spots, paper review, figure design, prose tightening and AI-pattern removal, and citation integrity auditing",
       "category": "productivity"
     }
   ]

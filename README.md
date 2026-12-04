@@ -9,9 +9,12 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 ### Agents
 - **research-ideator**: Creative, web-augmented agent that generates divergent research ideas from current trends, adjacent fields, and unconventional angles
 - **research-critic**: Rigorous adversarial reviewer grounded in published literature and HCI methodology conventions. Has no web tools
+- **paper-critic**: Read-only reviewer that the conductor starts for every review. It has not seen the writing conversation, so it reads the draft, the numbers, the notebook, the plots or a study design the way a reviewer at the venue would. Runs on Opus
 - **citation-verifier**: Read-only agent dispatched by `citation-integrity`. One per cited paper. Judges whether the manuscript's wording matches what the source actually says. No web, no MCP, only the local source file (PDF or markdown)
 
 ### Skills
+- `/scholark:conductor`: Leads the work on one paper. Scans the folder, interviews you until the paper is pinned down, writes the brief, proposes a plan, and works through it with the other skills once you say go. Works on an idea, a study design, fresh data, a half-finished draft or a full one. See "The conductor" below
+- `/scholark:data-analysis`: Analyses your data in one Quarto notebook written in Python, following the planned analysis. The notebook writes a results file, and every number, figure and table in the paper comes from it. Raw data is never changed
 - `/scholark:research-brainstorm`: Explore a research question from multiple angles using both agents, then converge on the 2-3 strongest options
 - `/scholark:study-design`: Formalize a study design. Variables, conditions, counterbalancing, participants, procedure. Covers six study kinds (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review)
 - `/scholark:analysis-plan`: Pre-specify statistical and qualitative analysis with assumption checks and violation handling. Computes a priori power and sample size with a bundled calculator (G*Power-compatible, never estimated in-head), covers exclusion rules, missing data, and stopping rules, and can emit an OSF-style pre-registration draft. For one-way ANOVA, power and sensitivity read `--n` per group
@@ -24,7 +27,9 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 
 ### What works without Scholark-1
 
-The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, **citation-integrity**, and **figure-design** skills work fully on their own. No MCP needed.
+The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, **citation-integrity**, **figure-design**, and **data-analysis** skills work fully on their own. No MCP needed.
+
+The **conductor** interviews, plans, runs the analysis and has the draft reviewed without Scholark-1. It needs Scholark-1 for novelty checks and for every step that finds or cites papers.
 
 The **research-brainstorm** and **paper-review** skills work partially without Scholark-1. Brainstorm's critic agent loses its ability to ground critiques in published work, and paper-review can't verify claims against literature.
 
@@ -35,6 +40,26 @@ The **prose-tighten** skill needs no literature search. It works on `.tex` and `
 The **figure-design** skill needs Python with matplotlib, pandas, numpy and scipy, and Quarto or Jupyter to run the notebook. It asks before installing anything. The defaults follow the plots in 510 award-winning CHI and CSCW papers from 2024 and 2025, plus ACM's template and accessibility rules. Every default can be changed in `references/visualization/figure-rules.md` and in the kit.
 
 The statistics follow one rule. The analysis is strict and the paper is brief. `analysis-plan` plans every check, and `references/statistics/reporting-rules.md` says how much of the analysis a paper reports, set to the level of the same 510 award-winning papers. Ask for more whenever a venue or a reviewer wants it.
+
+## The conductor
+
+Open Claude Code in your paper folder and run `/scholark:conductor`. It works in five steps.
+
+1. **Scan.** It reads the draft, the notes, the bibliography and the head of each data file, and says where the paper stands (Idea, Design, Data, Results or Draft).
+2. **Interview.** It asks numbered questions in rounds, each with a recommended answer, so you can reply "1 yes, 2 no, it is a field study". The first time, it also offers an interview about how you work and reads a few of your own papers.
+3. **Brief.** It writes what the interview settled to `.scholark/brief.md` (pitch, status, research questions, claims and evidence, terminology, method, analysis, outline, venue, decisions, open questions). Your author profile goes to `~/.scholark/author.md` and serves every paper.
+4. **Plan and work.** Give it a direction, such as "get this ready for submission". It proposes numbered steps, you say go, and it works through them with the other skills. A review by the `paper-critic` agent and one round of fixes close the plan.
+5. **Report.** What changed file by file, what is still weak, every gap it marked, and the questions only you can answer.
+
+Nothing is invented. A missing fact becomes a visible `[[GAP: what is missing]]` marker in the text, and a number that reports your data comes only from the results file the analysis notebook wrote.
+
+**Your co-authors see none of it.** The conductor lists `.scholark/` in `.git/info/exclude`, a file that never leaves your clone. In a clone of an Overleaf project it does the same for `analysis/`, `data/` and `context/`, so no participant data reaches Overleaf. It never commits, pulls or pushes.
+
+**Every session knows the paper.** The conductor adds two import lines to the paper folder's `CLAUDE.md`, so the brief and your profile load in every Claude Code session there, also when you run a single skill.
+
+**Undo is your own git.** Commit before you say go. `git diff` then shows exactly what the conductor did, and `git restore .` takes it back.
+
+**Fewer questions from Claude Code.** A plan edits files and runs `uv`, `quarto` and read-only `git` commands. Switch the session to accept edits before you say go, or allow those commands once, and it runs without stopping at each step. The conductor also reads its own rule files in the plugin folder and your profile in `~/.scholark/`, and Claude Code asks before reading outside the paper folder. To stop those questions for good, list both folders under `permissions.additionalDirectories` in `~/.claude/settings.json`.
 
 ## Install
 
@@ -114,11 +139,11 @@ Want more control? Edit `CLAUDE.md` with as much or as little style guidance as 
 
 ## Workflow
 
-A typical session flows through the skills in order:
+The conductor leads this for you. Each skill also works alone, and a typical session flows through them in order:
 
 1. **Brainstorm**: Start with an idea, get divergent perspectives, narrow to 2-3 options
 2. **Design**: Formalize the chosen option into a complete study design
-3. **Analysis**: Pre-specify the analysis plan for each dependent variable
+3. **Analysis**: Pre-specify the analysis plan for each dependent variable. Once the data is in, `data-analysis` runs that plan in a notebook
 4. **Validate**: Run a completeness check before piloting
 5. **Tighten**: When you have a draft, run `prose-tighten` on the `.tex` or `.md` to clean up sentence-level prose without touching your terminology
 6. **Review**: Run `paper-review` on the tightened draft to catch structural issues reviewers will flag
@@ -137,6 +162,7 @@ That said, LLMs hallucinate references. A particularly insidious failure mode is
 
 - [Claude Code](https://claude.ai/code) with plugin support
 - [Scholark-1](https://github.com/SHosio/scholark-1) for literature search features (recommended and optional)
+- [uv](https://docs.astral.sh/uv/) and [Quarto](https://quarto.org) for `data-analysis`, which builds its Python environment from a requirements file and renders the notebook
 
 ## Philosophy
 
