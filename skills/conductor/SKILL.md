@@ -1,6 +1,6 @@
 ---
 name: conductor
-description: Lead the work on a paper from a first scan of its folder through an interview, a written brief and a plan to the finished work and a report, keeping the paper's memory in `.scholark/brief.md` and the author's in `~/.scholark/author.md`. Use when the user says "conduct this paper", "interview me about this paper", "set up this paper", "scan this folder", "where does this paper stand", "plan the work on this paper", "get this ready for submission", "take this paper further", "start from an idea", "update the brief", "interview me about how I work", or "write my author profile".
+description: Lead the work on a paper from a first scan of its folder through an interview, a written brief and a plan to the finished work and a report, keeping the paper's memory in `.scholark/brief.md` and the author's in `~/.scholark/author.md`. Use when the user addresses the conductor by name ("hey conductor", "conductor, help me out", "conductor, today I want to..."), or says "conduct this paper", "interview me about this paper", "set up this paper", "scan this folder", "where does this paper stand", "plan the work on this paper", "get this ready for submission", "take this paper further", "start from an idea", "update the brief", "interview me about how I work", or "write my author profile".
 ---
 
 # conductor
@@ -160,6 +160,7 @@ Do the work in this conversation, with the skill that fits each step. Invoke a S
 | Skeleton, drafting, writing up results | `references/paper/drafting.md` |
 | Tightening and the AI-pattern pass | `prose-tighten` |
 | Review of the draft, the numbers, the analysis, the plots or a study design | the `paper-critic` helper, always |
+| Drilling the author on their own paper, only when the author asks for it | `paper-tutor` |
 
 For a step done with `references/paper/drafting.md`, read `<SKILL_BASE_DIR>/../../references/paper/drafting.md` in full before the step.
 
@@ -176,6 +177,8 @@ When the author wants more statistical detail in the paper, such as the confiden
 When a step fails, try it again once if the cause looks passing. Otherwise move on and record it for the report.
 
 The author may also ask for one task outside a plan. Do it the same way, with the skill the table names.
+
+`paper-tutor` runs only when the author asks to be drilled or quizzed on the paper. Never put it in a plan, and never suggest it as a next step.
 
 ## Review
 

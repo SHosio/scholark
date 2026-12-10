@@ -19,7 +19,7 @@ Scholark is a Claude Code plugin for HCI researchers. It provides research desig
 
 The `research-brainstorm` skill dispatches the two research agents in parallel and synthesizes their outputs. The `citation-integrity` skill fan-outs one `citation-verifier` per citekey and consolidates verdicts into a single audit report.
 
-### Eleven skills
+### Twelve skills
 1. **research-brainstorm**: Coordinates the two research agents, produces ranked ideas with risk assessment
 2. **study-design**: Conversational study design formalization (IVs, DVs, design type, sampling, procedure). Covers six study kinds (controlled experiment, survey study, qualitative study, artifact or system with an evaluation, mixed methods, literature review) and asks only about the elements that fit the kind.
 3. **analysis-plan**: Pre-registration-ready statistical analysis specification. Includes a priori power/sample-size computation via `scripts/power.py` (statsmodels, G*Power-compatible output, never computed in-head; for one-way ANOVA the power and sensitivity modes read `--n` per group), data handling rules (exclusions, missing data, stopping rule), and an optional OSF-style pre-registration draft written to `.scholark/reports/analysis-plan/`
@@ -32,13 +32,14 @@ The `research-brainstorm` skill dispatches the two research agents in parallel a
 
 10. **conductor**: Leads the work on one paper in the main conversation. Scans the folder, names the stage (Idea, Design, Data, Results, Draft), interviews the author in rounds, writes the brief and the author profile, proposes a plan, and works through it with the other skills. Its interviews and templates are files of their own under `skills/conductor/`, read when the stage calls for them. It is a skill and no agent, because a plugin agent can neither question the author turn by turn nor start other agents.
 11. **data-analysis**: Analyses a study's data in one Quarto notebook in Python, rendered through `scripts/render_notebook.py`. The notebook writes `analysis/results.json`, and every result number, figure and table in the paper comes from that file. Never changes raw data or paper text. `analysis-plan` plans before the data exists, and this skill runs the plan.
+12. **paper-tutor**: Drills the author on their own manuscript with Socratic questions, one per message, until they can discuss and defend it. Maps five to eight areas of the paper in three states (cannot explain yet, can explain, can defend), checks answers against the manuscript only, treats numbers as open-book, and ends with a mock defence. Never edits the paper, never records its faults, and reads no sources, data or results file. Runs only when the author asks, so `conductor` routes to it on request and never proposes it. Keeps the author's map in `.scholark/paper-tutor.md`. Adapted from Jane Street's `socratic-tutor` (MIT). The design is `docs/superpowers/specs/2026-12-10-paper-tutor-design.md`.
 
 ### The paper's memory
 The conductor keeps one brief per paper at `.scholark/brief.md` and one author profile per author at `~/.scholark/author.md`, with the headings in `skills/conductor/templates/`. Its working notes are `.scholark/notes.md`, and the source record that drafted text may cite from is `.scholark/sources.md`. It adds two import lines to the paper folder's `CLAUDE.md` so every session there loads the brief and the profile.
 
 `references/paper/ground-rules.md` holds the rules for any work on a paper with a brief (the brief is the reference, never invent, gap markers, numbers only from the results file). `references/paper/drafting.md` holds the rules for writing paper text and handling literature. `conductor` reads both and passes them to helpers.
 
-Paper folders are often clones of Overleaf projects. `conductor` and `data-analysis` keep `.scholark/`, and in an Overleaf clone `analysis/`, `data/` and `context/`, out of the author's git through `.git/info/exclude`, never through `.gitignore`, which is a tracked file that reaches co-authors. No skill commits, pulls or pushes. The nine older skills still add `.scholark/` to an existing `.gitignore` on their first write.
+Paper folders are often clones of Overleaf projects. `conductor`, `data-analysis` and `paper-tutor` keep `.scholark/`, and for the first two in an Overleaf clone `analysis/`, `data/` and `context/`, out of the author's git through `.git/info/exclude`, never through `.gitignore`, which is a tracked file that reaches co-authors. No skill commits, pulls or pushes. The nine older skills still add `.scholark/` to an existing `.gitignore` on their first write.
 
 The design is `docs/superpowers/specs/2026-12-04-conductor-design.md`.
 
@@ -52,7 +53,7 @@ The design is `docs/superpowers/specs/2026-12-04-conductor-design.md`.
 `references/statistics/reporting-rules.md` says how much of a statistical analysis a paper reports. The analysis itself stays strict (every assumption check, effect size, interval and alternative test), and the paper carries the level that 510 award-winning CHI and CSCW papers print. `analysis-plan` and `paper-review` read it. An author's own instructions override it.
 
 ### Scholark-1 Dependency
-Scholark-1 MCP is a separate install configured per-project. Skills that need it (literature-blind-spots, research-brainstorm) check for its availability and guide the user to install it if missing. Skills that don't need it (study-design, analysis-plan, study-validator, prose-tighten, citation-integrity, figure-design, data-analysis) work fully standalone. `conductor` needs it for novelty checks and for every step that finds or cites papers.
+Scholark-1 MCP is a separate install configured per-project. Skills that need it (literature-blind-spots, research-brainstorm) check for its availability and guide the user to install it if missing. Skills that don't need it (study-design, analysis-plan, study-validator, prose-tighten, citation-integrity, figure-design, data-analysis, paper-tutor) work fully standalone. `conductor` needs it for novelty checks and for every step that finds or cites papers.
 
 ### Sister project: Scholark-1
 

@@ -24,10 +24,11 @@ For full-powered academic literature search, pair with [Scholark-1](https://gith
 - `/scholark:prose-tighten`: Tighten prose and remove AI writing tells in a `.tex` or `.md` paper without losing field-specific terminology. Runs a tightening pass (splits long sentences, cuts fluff, fixes nominalizations), an AI-pattern pass, or both. Asks before touching technical terms
 - `/scholark:figure-design`: Make and check plots in the style HCI venues print, from a Quarto or Jupyter notebook, with an editable style kit. Picks the plot for the data, writes the caption note and the `\Description` text, and in Review mode lists every breach of the figure rules by figure number. Covers plots made from data only
 - `/scholark:citation-integrity`: Audit every inline citation in a `.tex` or `.md` manuscript. Expects one `<citekey>.pdf` or `<citekey>.md` per cited paper in a context folder. Follows `\input`, `\include` and `\subfile`. Spawns one verifier per cited paper, reads each source in full, and flags Wrong, Misleading, Partial, Unverifiable, or Not audited citations with suggested fixes. Offline by design
+- `/scholark:paper-tutor`: Drills you on your own manuscript until you can discuss and defend it. For the author who wrote much of the paper with agents and wants to be sure they understand it. Asks Socratic questions one at a time, holds each answer against what the paper says, keeps a map of what you can explain and what you can defend, and ends with a mock defence. Numbers are open-book. It changes nothing in the paper and runs only when you ask. Adapted from Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills) (MIT)
 
 ### What works without Scholark-1
 
-The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, **citation-integrity**, **figure-design**, and **data-analysis** skills work fully on their own. No MCP needed.
+The **study-design**, **analysis-plan**, **study-validator**, **prose-tighten**, **citation-integrity**, **figure-design**, **data-analysis**, and **paper-tutor** skills work fully on their own. No MCP needed.
 
 The **conductor** interviews, plans, runs the analysis and has the draft reviewed without Scholark-1. It needs Scholark-1 for novelty checks and for every step that finds or cites papers.
 
@@ -151,6 +152,8 @@ The conductor leads this for you. Each skill also works alone, and a typical ses
 8. **You**: Read the output. Apply judgment. Decide what stays, what goes, and what needs rethinking. AI can generate options at scale, but taste, conviction, and knowing when something *feels wrong* are yours alone. The tool is built that way on purpose.
 
 The literature blind spots and citation integrity skills both work independently. Point them at a draft anytime. `figure-design` works at any point once there is data.
+
+`paper-tutor` stands outside this flow. Run it whenever you doubt that you could explain your own paper to a reviewer, with "quiz me on my paper". No other skill will suggest it.
 
 ## Citation Accuracy Warning
 
