@@ -4,7 +4,7 @@ These rules apply to any work on a paper that has a brief. Every skill and every
 
 ## Where the paper's memory lives
 
-- The brief is `.scholark/brief.md` in the paper folder. It holds the paper's pitch, status, research questions, claims, terminology, method, analysis, outline, venue, decisions and open questions.
+- The brief is `.scholark/brief.md` in the paper folder. It holds the paper's pitch, status, research questions, claims, terminology, method, analysis, outline, venue, decisions, choices to confirm and open questions.
 - The author profile is `~/.scholark/author.md`. It describes the author's field, conventions, usual level of rigour, writing style, figures and standing instructions. It applies to every paper.
 - The source record is `.scholark/sources.md`. It lists every paper in the bibliography with what it shows and what that summary rests on.
 
@@ -40,7 +40,7 @@ When the author is there, put a question only they can answer to them. When you 
 
 ## Edits
 
-Keep each edit small and about one thing, so the author can judge it in a diff. Scholark-1 keeps its own session log, so never write to `.scholark-1/session-log.md`.
+Keep each edit small and about one thing, so the author can judge it in a diff. Scholark-1 says in its own instructions whether it writes `.scholark-1/session-log.md` itself or expects a line from you after each call, so do as it says. Keep that folder out of git through `.git/info/exclude`, as for `.scholark/`.
 
 ## Standing instructions
 

@@ -44,6 +44,6 @@ YYYY-MM-DD HH:MM:SS | figure-design | one-sentence summary of what ran and what 
 
 Use the local date and time with seconds (for example `2026-05-02 14:31:07`). Always include the date, so lines from earlier sessions stay readable.
 
-**The first write to `.scholark/`** creates the folder. If the project has a `.gitignore` without a `.scholark/` entry, append one with a short comment saying Scholark added it, and tell the user. If there is no `.gitignore`, create none.
+**Before the first write to `.scholark/`** in a git repository, run `git check-ignore -q .scholark/`. When git does not ignore the folder yet, append the line `/.scholark/` to `.git/info/exclude` and tell the user. Leave `.gitignore` alone, since it is a tracked file that reaches co-authors. When that write is refused, give the user the line to add by hand and go on.
 
 **Skip the log** when there is no clear project root (the user is in their home folder, for example), when the folder holds no obvious work (a paper, study materials, a draft), or when the user has said they want no session tracking.

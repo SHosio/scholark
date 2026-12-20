@@ -26,4 +26,4 @@ Look at where the data lies. When the paper folder is a clone of an Overleaf pro
 
 ## Novelty
 
-To test a novelty claim, search with Scholark-1 (`search_papers`, `search_by_topic`, and `fetch_paper_details` on the closest hits). Report the closest papers you found with their DOIs and say how each one differs from the author's claim, as far as the abstracts let you judge. Say what your search did not cover. A search that finds nothing is weak evidence of novelty, so say that too.
+To test a novelty claim, search with Scholark-1 (`search_papers`, `search_by_topic`, and `fetch_paper_details` on the closest hits). Report the closest papers you found with their DOIs and say how each one differs from the author's claim, as far as the abstracts let you judge. Say which databases answered and what your search did not cover. A search that finds nothing is weak evidence of novelty, so say that too.

@@ -62,3 +62,37 @@ def test_markdown_paragraph_and_code_fence(tmp_path):
     recs = ec.parse_pandoc_markdown(p)
     assert [r["citekey"] for r in recs] == ["a1", "b2"]
     assert recs[0]["claim_sentence"] == "Trust depends on transparency [@a1; @b2, p. 5]."
+
+
+FOLLOW = (
+    "Smith found that trust rises with transparency \\cite{a1}. They also found\n"
+    "that the effect fades after a week. It held for novices only. Other work\n"
+    "disagrees \\cite{b2}. We build on both.\n"
+)
+
+
+def test_following_sentences_run_to_the_next_cite(tmp_path):
+    p = tmp_path / "main.tex"; p.write_text(FOLLOW)
+    recs = {r["citekey"]: r for r in ec.parse_latex(p)}
+    assert recs["a1"]["following_sentences"] == [
+        "They also found that the effect fades after a week.",
+        "It held for novices only.",
+    ]
+    assert recs["b2"]["following_sentences"] == ["We build on both."]
+
+
+def test_following_sentences_stop_at_the_paragraph(tmp_path):
+    p = tmp_path / "paper.md"
+    p.write_text("Trust depends on transparency [@a1]. It fades fast.\n\nA new paragraph.\n")
+    recs = ec.parse_pandoc_markdown(p)
+    assert recs[0]["following_sentences"] == ["It fades fast."]
+
+
+def test_keys_option_keeps_only_the_named_keys(tmp_path):
+    import json, subprocess
+    p = tmp_path / "main.tex"; p.write_text(FOLLOW)
+    script = os.path.join(HERE, "extract_citations.py")
+    proc = subprocess.run([sys.executable, script, str(p), "--keys", "b2, gone9"],
+                          capture_output=True, text=True)
+    assert [r["citekey"] for r in json.loads(proc.stdout)] == ["b2"]
+    assert "gone9" in proc.stderr

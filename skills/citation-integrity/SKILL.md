@@ -25,7 +25,7 @@ The skill needs three things from the project. Auto-discover where possible; ask
 
 **Manuscript.** Auto-discover the `.tex` file using the same pattern as `prose-tighten`: look for a file containing both `\documentclass{}` and `\begin{document}` in the project root or its immediate subdirectories. If multiple candidates exist, list them and ask. Pandoc Markdown (`.md`) is accepted as a fallback for manuscripts that are not in LaTeX. If neither is found, ask the user.
 
-**Context folder.** A directory holding one `<citekey>.pdf` or `<citekey>.md` per cited paper. Try in order: `context/`, `paper/context/`, then a sibling directory containing many `.pdf` or `.md` files named after citekeys. If none of these exist, ask the user where the source files live.
+**Context folder.** A directory holding one `<citekey>.pdf` or `<citekey>.md` per cited paper. A file may carry the title after the key, as in `<citekey> - <Title>.md`. Try in order: `context/`, `paper/context/`, then a sibling directory containing many `.pdf` or `.md` files named after citekeys. If none of these exist, ask the user where the source files live.
 
 **Bibtex file (optional but recommended).** Try `references.bib`, `bibliography.bib`, or the first `.bib` file in the manuscript's directory. Used to surface paper titles when the coverage gate fires and when dispatching the verifier agents. If no `.bib` is found, the skill still runs; titles just appear as the citekey instead.
 
@@ -41,7 +41,7 @@ python3 <SKILL_BASE_DIR>/scripts/extract_citations.py <manuscript-path>
 
 (Use the `--format markdown` flag for Pandoc Markdown manuscripts.)
 
-The script returns a JSON inventory, one record per (citekey, occurrence) pair, with fields `{citekey, file, line, claim_sentence}`. `file` is the file that holds the cite and `line` is the line where the cite command starts.
+The script returns a JSON inventory, one record per (citekey, occurrence) pair, with fields `{citekey, file, line, claim_sentence, following_sentences}`. `file` is the file that holds the cite and `line` is the line where the cite command starts. `following_sentences` holds the sentences after the claim sentence in the same paragraph, up to the next cite. They often keep describing the cited paper with no cite of their own, so they go to the verifier too.
 
 - **Cite commands covered.** The `\cite*` family (`\cite`, `\citep`, `\citet`, `\citeauthor`, `\citeyear` and the rest) and the biblatex `\autocite`, `\parencite`, `\textcite` and `\footcite` families, with starred forms and optional `[prenote][postnote]` arguments. `\nocite` yields no record. In Pandoc Markdown, `[@key]`, `[@k1; @k2]`, `[-@key]` and locators such as `[@key, p. 5]`.
 - **Paragraphs and comments.** Cites are matched per paragraph, so a cite that wraps across lines is found, and the claim sentence is the full sentence that holds it. Everything after an unescaped `%` is a LaTeX comment and is ignored (`\%` stays text). Markdown cites inside fenced code blocks are ignored.
@@ -57,7 +57,7 @@ Run the coverage checker:
 python3 <SKILL_BASE_DIR>/scripts/check_coverage.py <citation-inventory.json> <context-folder> [--bib <references.bib>]
 ```
 
-The script reports which citekeys have a corresponding `<citekey>.pdf` or `<citekey>.md` in the context folder and which do not. Each covered entry carries `source_path` and `source_type` (`pdf` or `md`). When both files exist, the markdown is used. With `--bib`, it also surfaces the bibtex title for each missing entry so the user can identify them.
+The script reports which citekeys have a corresponding `<citekey>.pdf` or `<citekey>.md` in the context folder and which do not. Each covered entry carries `source_path` and `source_type` (`pdf` or `md`). When both files exist, the markdown is used. A file named `<citekey> <anything>`, such as `<citekey> - <Title>.md`, counts when no file has the exact name. When two such files fit one citekey, the script lists the key under `ambiguous` with both paths. Ask the user which file is the source, and treat the key as missing until they answer. With `--bib`, it also surfaces the bibtex title for each missing entry so the user can identify them.
 
 **The gate is critical.** The audit is most useful when every cited paper has a local source. If any sources are missing, do not silently proceed and do not attempt any independent lookup (no WebFetch, no DOI resolution, no MCP call). Surface the missing list prominently with bibtex titles and present three options:
 
@@ -83,7 +83,7 @@ Spawn one `citation-verifier` agent per cited paper, all in parallel, in a singl
 
 - Citekey, full title, venue (short form), and year (from bibtex if available; otherwise leave blank fields explicit).
 - The absolute `source_path` from the coverage output, and whether the file is a PDF or markdown (its `source_type`).
-- Numbered list of occurrences, each with manuscript line number, the verbatim claim sentence, and a note when the citation is co-cited with other papers.
+- Numbered list of occurrences, each with manuscript line number, the verbatim claim sentence, its `following_sentences`, and a note when the citation is co-cited with other papers.
 - Reference to the verdict definitions in `../../references/citation-integrity/verdict-rubric.md` (the agent's own prompt body already embeds the core definitions, so the rubric is a deepening reference for borderline cases).
 
 **Optional: include a context-map block.** If the user wants the publication context map byproduct, add a separate instruction block in the agent prompt asking for the per-paper context-map entry in the format of `../../references/citation-integrity/context-map-template.md`. Without that block, the agent returns verdicts only.
@@ -109,7 +109,7 @@ Use the structure in `../../references/citation-integrity/audit-report-template.
 
 After writing the file, summarise the headline counts inline to the user and offer to apply suggested fixes interactively.
 
-**`.scholark/` setup.** On first write to `.scholark/`, create the folder. If a `.gitignore` exists at the project root and does not already contain `.scholark/`, append the entry with a short comment noting it was added by Scholark. If no `.gitignore` exists, just create the folder; do not generate a `.gitignore`.
+**Before the first write to `.scholark/`** in a git repository, run `git check-ignore -q .scholark/`. When git does not ignore the folder yet, append the line `/.scholark/` to `.git/info/exclude` and tell the user. Leave `.gitignore` alone, since it is a tracked file that reaches co-authors. When that write is refused, give the user the line to add by hand and go on.
 
 ## Step 6: Optional apply-fixes pass
 
@@ -120,6 +120,17 @@ If the user accepts, walk through each non-Verified entry one at a time. For eac
 3. Apply the change with the `Edit` tool.
 
 Group Wrong and Misleading verdicts first; Partial verdicts last. Skip Verified entries (no change needed) and Unverifiable entries (no source to ground a fix in). For Not audited entries, the suggested fix is to obtain the source and re-run; no in-place edit is offered.
+
+## A rerun on named keys
+
+When the user or the `conductor` skill names the citekeys to audit, for example after a few citing sentences changed, pass them to the extractor with `--keys <k1,k2>` and run Steps 3 to 5 on those keys only. Write the result as a new dated section at the end of the newest report for this manuscript, and leave the earlier verdicts above it as they are.
+
+## Inside a conductor pass
+
+When the `conductor` skill runs this audit inside a pass, the author is away. This section then replaces the questions to the author in Steps 3 and 6 and in Rules 2 and 6.
+
+- **Missing sources.** Audit the keys that have a source, report the rest as `Not audited (source missing)`, and name them first in your summary.
+- **Fixes.** Apply each suggested fix that only brings the wording in line with the source, such as a number, a label or the scope of a claim. Hand every other fix back to the conductor, including any that drops a citation or a claim.
 
 ## Rules
 
@@ -168,7 +179,7 @@ These rules apply on every invocation. Treat them as hard constraints.
 - **Cited paper genuinely unavailable.** The user takes option 3 in Step 3 and accepts that those citations will be reported as `Not audited (source missing)` rather than verified.
 - **Verifier returns malformed output.** Re-prompt once with a tighter format constraint; if still malformed, mark affected claims as `Unverifiable` with a "verifier error" note.
 - **Skill invoked twice on the same manuscript.** Each run writes a new timestamped report. The audit does not remember verdicts across runs; every invocation re-reads every source.
-- **Not a git repo.** Skill still works. Drop git-specific parts of the `.gitignore` handling; the report still writes to `.scholark/reports/citation-integrity/`.
+- **Not a git repo.** Skill still works. Skip the `.git/info/exclude` step. The report still writes to `.scholark/reports/citation-integrity/`.
 
 ## Workflow integration
 
@@ -196,7 +207,7 @@ YYYY-MM-DD HH:MM:SS | citation-integrity | one-sentence summary of what ran and 
 
 Use ISO-style local date and time with seconds (e.g. `2026-05-02 14:31:07`). Always include the date, so that log lines from previous sessions stay readable later.
 
-**On first write to `.scholark/`:** create the folder and append `.scholark/` to the project's `.gitignore` with a short comment noting it was added by Scholark (only if `.gitignore` exists and the entry is not already there).
+**The first write to `.scholark/`** follows the note at the end of Step 5.
 
 **Skip logging** if there is no clear project root (e.g., the user is at `$HOME`), no obvious work artefact (paper, study materials, draft) in the directory, or if the user has explicitly said they don't want session tracking.
 

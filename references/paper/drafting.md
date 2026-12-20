@@ -38,7 +38,7 @@ When the author or a plan asks for text the paper does not have yet, such as a p
 
 Write in the author's style, as described above, and use the brief's terms exactly. Never add a fact, a number, an example or a result of your own. Where the text needs one that the sources do not give, write a gap marker in its place. Never cite from memory. Cite a paper only when the source record, `.scholark/sources.md`, lists it with a key that is in the bibliography, and only for what its entry says the paper shows. Where a claim needs a citation the record does not hold, write a marker such as `[[GAP: citation for the claim that novices trust the system more]]`, so a literature search can supply it.
 
-Add new text one paragraph at a time, so each piece can be judged on its own. In your report, say which sources each passage drew on and list every marker you left.
+Add new text to an existing section one paragraph at a time, so each piece can be judged on its own. A section or a file that a plan has you write from nothing goes in as one piece. In your report, say which sources each passage drew on and list every marker you left.
 
 On existing text, the rules above still hold. Change as little as the request allows.
 
@@ -56,9 +56,17 @@ When the `data-analysis` skill lists values that moved after new data, change ex
 
 ## Building the skeleton
 
-When the author or a plan asks for the paper's skeleton, build it from the Outline heading of the brief. Use the template or main file already in the folder and leave its preamble as it is. When the folder has neither, create a plain article file only if the brief records that decision, and otherwise say that the template is missing and stop there.
+When the author or a plan asks for the paper's skeleton, build it from the Outline heading of the brief. Use the template or main file already in the folder and leave its preamble as it is. When the brief records a move to another venue, that venue's template supplies the preamble. When the folder has neither, create a plain article file only if the brief records that decision, and otherwise say that the template is missing and stop there.
 
 Give each section its heading, a comment line in the file's own comment syntax with what the brief says the section must do, and a gap marker for the content still to come, such as `[[GAP: results, after the study is run]]`. A skeleton holds no prose. Remove the template's sample text only when the author or the plan says so.
+
+## Fitting a page limit
+
+When the venue sets a hard limit, build the PDF with the folder's own build command, or with `latexmk` when the folder names none, and read where the counted pages end. When the folder cannot be built here, say so in your report and leave the fit to the author.
+
+When the text runs over, cut in the order the author gave in the plan, and build again after each cut. When the author gave no order, cut repetition first, then what the brief's claims do not rest on. Record every cut under Choices to confirm in the brief.
+
+Read `../visualization/figure-rules.md`, beside this file's folder, before you change the size or placement of a figure. A plot that no longer fits is drawn again at its printed size by the skill that made it, `data-analysis` or `figure-design`, since a plot scaled in LaTeX prints its labels too small to read.
 
 ## A paper whose study has yet to run
 

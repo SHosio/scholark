@@ -17,6 +17,8 @@ Your task names the scope of the review, the paper's main file, the brief (`.sch
 
 Read the ones the scope needs before you judge. When the task leaves out a path you need, say so in your report and review without that file. Never guess a path. When there is no brief or no profile, review without them and say so.
 
+The task may also name the source record (`.scholark/sources.md`), earlier reports on this draft such as a citation audit, other files of the submission such as an appendix, and the venue's page or word limit. Read what it names. Take a citation the audit verified as checked. With a limit, name what to cut for everything you ask the author to add.
+
 The task may list issues the author already dismissed. Do not raise them again.
 
 # Your job

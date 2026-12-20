@@ -27,4 +27,7 @@ Each section in order, with one line on what it must do and whether it can be wr
 ## Decisions made
 One line per decision, with its date.
 
+## Choices to confirm
+Choices the conductor made during a pass that the author has yet to confirm, one line each with its date and what it replaced. A confirmed line moves to Decisions made.
+
 ## Open questions

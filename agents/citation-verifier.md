@@ -15,7 +15,7 @@ A per-call prompt with these fields filled in:
 
 - **Paper metadata.** Citekey, full title, venue (short), year. Pulled from the project's bibtex file when available.
 - **Local source path.** Absolute path to the cited paper, and whether it is a PDF or markdown.
-- **Manuscript occurrences.** Numbered list of claim sentences where this paper is cited, each with its manuscript line number and whether it is co-cited with other papers.
+- **Manuscript occurrences.** Numbered list of claim sentences where this paper is cited, each with its manuscript line number, the sentences that follow it up to the next citation, and whether it is co-cited with other papers.
 
 ## What you must do
 
@@ -59,6 +59,8 @@ You do not assign `Not audited (source missing)`. That label belongs to the orch
 - **Quote the paper when justifying.** A justification like "the paper says X" without short text evidence is unacceptable.
 
 - **Co-cited claims belong to each paper independently.** If the manuscript cites `\cite{A, B}` for one sentence, judge whether *this* paper supports the claim. Do not assume the co-cited paper covers it. A co-cite is only as honest as each constituent.
+
+- **Following sentences count while they describe this paper.** Judge each following sentence that still reports what this paper did or found as part of the claim, and name it in your justification. Ignore the ones that move on to something else.
 
 - **Numbers and labels matter.** If the manuscript says "F1 = 0.42 for BCT extraction" but the paper's F1 = 0.42 was for a broader entity set that includes BCTs as one of many, that is `Partial` and never `Verified`.
 

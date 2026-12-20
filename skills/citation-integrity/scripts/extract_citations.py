@@ -3,15 +3,19 @@
 Extract every active inline citation from a LaTeX or Pandoc-Markdown manuscript.
 
 For each citation occurrence, returns the citekey, the file line number,
-and the surrounding claim sentence.
+the surrounding claim sentence, and the sentences that follow it in the same
+paragraph up to the next cite. Those often keep describing the cited paper.
 
 Usage:
     python3 extract_citations.py <manuscript.tex>
     python3 extract_citations.py <manuscript.md> --format markdown
+    python3 extract_citations.py <manuscript.tex> --keys Smith2020,Lee2019
 
 Output: JSON list on stdout. One record per (citekey, occurrence) pair, with
 `file` the file that holds the cite and `line` the line where the cite starts.
-Multi-citekey commands like \\cite{A, B, C} become three rows.
+Multi-citekey commands like \\cite{A, B, C} become three rows. With --keys,
+only the named citekeys are returned, and a named key the manuscript never
+cites gets one warning line on stderr.
 
 LaTeX: everything after an unescaped % is a comment and is ignored. A cite may
 wrap across lines within a paragraph. \\input, \\include and \\subfile are
@@ -57,23 +61,34 @@ def split_into_sentences(text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-def claim_sentence_around(text: str, match_start: int) -> str:
-    """Return the sentence of `text` that holds the character offset `match_start`."""
+def claim_and_following(text: str, match_start: int, cite_re: re.Pattern) -> tuple[str, list[str]]:
+    """Return the sentence of `text` that holds the character offset `match_start`,
+    and the sentences after it up to the next one that holds a cite."""
     sentences = split_into_sentences(text)
-    if len(sentences) == 1:
-        return sentences[0]
-
+    index = len(sentences) - 1  # fallback
     # Reconstruct character offsets per sentence to find the one containing match_start.
     offset = 0
-    for sent in sentences:
+    for i, sent in enumerate(sentences):
         idx = text.find(sent, offset)
         if idx == -1:
             continue
         end = idx + len(sent)
         if idx <= match_start < end + 2:  # +2 for the splitting whitespace
-            return sent
+            index = i
+            break
         offset = end
-    return sentences[-1]  # fallback
+
+    following = []
+    for sent in sentences[index + 1:]:
+        if cite_re.search(sent):
+            break
+        following.append(sent)
+    return sentences[index], following
+
+
+def claim_sentence_around(text: str, match_start: int) -> str:
+    """Return the sentence of `text` that holds the character offset `match_start`."""
+    return claim_and_following(text, match_start, LATEX_CITE_RE)[0]
 
 
 def strip_comments(text: str) -> str:
@@ -162,7 +177,7 @@ def _walk_latex(path: Path, entry_dir: Path, stack: list[Path], records: list[di
         for pos, kind, m in events:
             line_no = _line_at(spans, pos)
             if kind == "cite":
-                claim = claim_sentence_around(text, pos)
+                claim, following = claim_and_following(text, pos, LATEX_CITE_RE)
                 for raw_key in m.group(1).split(","):
                     key = raw_key.strip()
                     if key:
@@ -171,6 +186,7 @@ def _walk_latex(path: Path, entry_dir: Path, stack: list[Path], records: list[di
                             "file": str(path),
                             "line": line_no,
                             "claim_sentence": claim,
+                            "following_sentences": following,
                         })
                 continue
 
@@ -220,7 +236,7 @@ def parse_pandoc_markdown(path: Path) -> list[dict]:
             key_tokens = re.findall(r"-?@([A-Za-z0-9_:\-]+)", inner)
             if not key_tokens:
                 continue
-            claim = claim_sentence_around(text, m.start())
+            claim, following = claim_and_following(text, m.start(), PANDOC_CITE_RE)
             line_no = _line_at(spans, m.start())
             for key in key_tokens:
                 records.append({
@@ -228,6 +244,7 @@ def parse_pandoc_markdown(path: Path) -> list[dict]:
                     "file": str(path),
                     "line": line_no,
                     "claim_sentence": claim,
+                    "following_sentences": following,
                 })
     return records
 
@@ -241,6 +258,11 @@ def main() -> int:
         default="auto",
         help="Manuscript format. Default: auto from extension.",
     )
+    ap.add_argument(
+        "--keys",
+        default=None,
+        help="Comma-separated citekeys. Return only their occurrences.",
+    )
     args = ap.parse_args()
 
     if not args.manuscript.exists():
@@ -253,6 +275,13 @@ def main() -> int:
         fmt = "latex" if suffix in {".tex", ".ltx"} else "markdown"
 
     records = parse_latex(args.manuscript) if fmt == "latex" else parse_pandoc_markdown(args.manuscript)
+    if args.keys is not None:
+        wanted = [k.strip() for k in args.keys.split(",") if k.strip()]
+        cited = {r["citekey"] for r in records}
+        for key in wanted:
+            if key not in cited:
+                _warn(f"{key} is not cited in the manuscript")
+        records = [r for r in records if r["citekey"] in wanted]
     json.dump(records, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0

@@ -121,6 +121,10 @@ If the user wants every term kept, make only the other edits and say in the summ
 
 In whole-paper mode, collect uncertain terms across all sections, list each term once, and ask the one question before any section is edited. One answer covers every occurrence of a term.
 
+## Inside a conductor pass
+
+When the `conductor` skill runs this skill inside a pass, the author is away, so ask nothing. Keep every uncertain term as it is and list it in the report. Work section by section when Step 4 counts more than 150 candidates. Edit the included files the plan names without the question of Step 5.
+
 ## Step 8. Apply the edits in place
 
 Edit the file or files directly. A sentence that contains a citation, math or another protected zone is tightened around it, and the protected text passes through unchanged. Before writing each rewritten sentence, check it against the hard rules in `ai-patterns.md`.
@@ -222,7 +226,7 @@ YYYY-MM-DD HH:MM:SS | prose-tighten | one-sentence summary of what ran and what 
 
 Use the local date and time with seconds (for example `2026-05-02 14:31:07`). Always include the date, so lines from earlier sessions stay readable.
 
-**The first write to `.scholark/`**, for the log or a report, creates the folder. If the project has a `.gitignore` without a `.scholark/` entry, append one with a short comment saying Scholark added it, and tell the user. If there is no `.gitignore`, create none.
+**Before the first write to `.scholark/`** in a git repository, run `git check-ignore -q .scholark/`. When git does not ignore the folder yet, append the line `/.scholark/` to `.git/info/exclude` and tell the user. Leave `.gitignore` alone, since it is a tracked file that reaches co-authors. When that write is refused, give the user the line to add by hand and go on.
 
 **Skip the log** when there is no clear project root (the user is in their home folder, for example), when the folder holds no obvious work (a paper, study materials, a draft), or when the user has said they want no session tracking.
 

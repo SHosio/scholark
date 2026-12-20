@@ -2,19 +2,22 @@
 """
 Cross-check that every citekey in a citation inventory has a source in the
 context folder, as `<citekey>.md` or `<citekey>.pdf`. When both exist the
-markdown is used.
+markdown is used. A file named `<citekey> <anything>`, such as
+`<citekey> - <Title>.md`, counts when no file has the exact name. Two such
+files of one type for one citekey are reported as ambiguous.
 
 Usage:
     python3 check_coverage.py <citation-inventory.json> <context-folder> [--bib references.bib]
 
-Output: JSON on stdout with two lists:
+Output: JSON on stdout with three lists:
     {
       "covered":   [{"citekey": "...", "occurrences": N,
                      "source_path": "...", "source_type": "md" | "pdf"}, ...],
-      "missing":   [{"citekey": "...", "occurrences": N, "bib_title": "..." | null}, ...]
+      "missing":   [{"citekey": "...", "occurrences": N, "bib_title": "..." | null}, ...],
+      "ambiguous": [{"citekey": "...", "occurrences": N, "candidates": ["...", ...]}, ...]
     }
 
-Exit code: 0 if no missing, 1 if any missing. Useful for shell gating.
+Exit code: 0 if every citekey is covered, 1 otherwise. Useful for shell gating.
 """
 
 from __future__ import annotations
@@ -54,6 +57,23 @@ def load_bib_titles(bib_path: Path) -> dict[str, str]:
     return titles
 
 
+def find_source(citekey: str, folder: Path) -> tuple[Path | None, list[Path]]:
+    """Return (source, candidates). The exact name wins, markdown before PDF.
+    Otherwise a single file named `<citekey> <anything>` is the source, again
+    markdown before PDF. Several such files of one type come back as candidates."""
+    for ext in ("md", "pdf"):
+        exact = folder / f"{citekey}.{ext}"
+        if exact.is_file():
+            return exact, []
+    for ext in ("md", "pdf"):
+        titled = sorted(p for p in folder.glob(f"*.{ext}") if p.name.startswith(citekey + " "))
+        if len(titled) == 1:
+            return titled[0], []
+        if titled:
+            return None, titled
+    return None, []
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("inventory", type=Path, help="JSON from extract_citations.py")
@@ -73,19 +93,23 @@ def main() -> int:
 
     bib_titles = load_bib_titles(args.bib) if args.bib and args.bib.exists() else {}
 
-    md_set = {p.stem for p in args.context_folder.glob("*.md")}
-    pdf_set = {p.stem for p in args.context_folder.glob("*.pdf")}
-
     covered: list[dict] = []
     missing: list[dict] = []
+    ambiguous: list[dict] = []
     for citekey, n in sorted(counts.items()):
-        source_type = "md" if citekey in md_set else "pdf" if citekey in pdf_set else None
-        if source_type:
+        source, candidates = find_source(citekey, args.context_folder)
+        if source:
             covered.append({
                 "citekey": citekey,
                 "occurrences": n,
-                "source_path": str(args.context_folder / f"{citekey}.{source_type}"),
-                "source_type": source_type,
+                "source_path": str(source),
+                "source_type": source.suffix[1:],
+            })
+        elif candidates:
+            ambiguous.append({
+                "citekey": citekey,
+                "occurrences": n,
+                "candidates": [str(c) for c in candidates],
             })
         else:
             missing.append({
@@ -94,9 +118,10 @@ def main() -> int:
                 "bib_title": bib_titles.get(citekey),
             })
 
-    json.dump({"covered": covered, "missing": missing}, sys.stdout, indent=2, ensure_ascii=False)
+    json.dump({"covered": covered, "missing": missing, "ambiguous": ambiguous},
+              sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
-    return 0 if not missing else 1
+    return 0 if not (missing or ambiguous) else 1
 
 
 if __name__ == "__main__":

@@ -51,3 +51,47 @@ def test_missing_source_lists_bib_title_and_exits_1(tmp_path):
     assert code == 1
     assert out['missing'] == [{'citekey': 'k4', 'occurrences': 1,
                                'bib_title': 'A Paper Nobody Has'}]
+
+
+def run_with(tmp_path, files, keys):
+    ctx = tmp_path / 'context'
+    ctx.mkdir()
+    for name in files:
+        (ctx / name).write_text('x\n')
+    inv = tmp_path / 'inventory.json'
+    inv.write_text(json.dumps([
+        {'citekey': k, 'file': 'main.tex', 'line': 1, 'claim_sentence': 's'} for k in keys
+    ]))
+    proc = subprocess.run([sys.executable, SCRIPT, str(inv), str(ctx)],
+                          capture_output=True, text=True)
+    return proc.returncode, json.loads(proc.stdout), ctx
+
+
+def test_file_named_key_then_title_counts_as_source(tmp_path):
+    code, out, ctx = run_with(tmp_path, ['Smith2020 - Trust in AI.md', 'Lee2019 - Old.pdf'],
+                              ['Smith2020', 'Lee2019'])
+    assert code == 0
+    covered = {c['citekey']: c for c in out['covered']}
+    assert covered['Smith2020']['source_path'] == str(ctx / 'Smith2020 - Trust in AI.md')
+    assert covered['Smith2020']['source_type'] == 'md'
+    assert covered['Lee2019']['source_path'] == str(ctx / 'Lee2019 - Old.pdf')
+
+
+def test_longer_key_does_not_cover_a_shorter_one(tmp_path):
+    code, out, _ = run_with(tmp_path, ['Smith2020a - Other.md'], ['Smith2020'])
+    assert code == 1
+    assert [m['citekey'] for m in out['missing']] == ['Smith2020']
+
+
+def test_exact_name_wins_over_titled_name(tmp_path):
+    code, out, ctx = run_with(tmp_path, ['k1.pdf', 'k1 - Title.md'], ['k1'])
+    assert code == 0
+    assert out['covered'][0]['source_path'] == str(ctx / 'k1.pdf')
+
+
+def test_two_titled_files_for_one_key_are_ambiguous(tmp_path):
+    code, out, ctx = run_with(tmp_path, ['k1 - A.md', 'k1 - B.md'], ['k1'])
+    assert code == 1
+    assert out['covered'] == [] and out['missing'] == []
+    assert out['ambiguous'] == [{'citekey': 'k1', 'occurrences': 1,
+                                 'candidates': [str(ctx / 'k1 - A.md'), str(ctx / 'k1 - B.md')]}]

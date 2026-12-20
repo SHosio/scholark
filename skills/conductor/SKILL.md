@@ -19,15 +19,17 @@ Finding facts is your job. Making decisions is the author's. Every question you 
 
 These files outlive the conversation.
 
-- The brief is `.scholark/brief.md` in the paper folder. It holds the paper's pitch, status, research questions, claims, terminology, method, analysis, outline, venue, decisions and open questions.
+- The brief is `.scholark/brief.md` in the paper folder. It holds the paper's pitch, status, research questions, claims, terminology, method, analysis, outline, venue, decisions, choices to confirm and open questions.
 - Your own notes are `.scholark/notes.md`.
 - The author profile is `~/.scholark/author.md`. It describes the author's field, conventions, usual level of rigour, plot preferences, writing style and standing instructions, and it applies to every paper.
 
-When the folder already holds a brief or project notes under another name, start from that file and tell the author which one you used. When a brief or profile already exists, start from it. Ask only about what is missing, vague, or contradicted by the draft.
+When the folder already holds a brief or project notes under another name, start from that file and tell the author which one you used. When the author keeps a plan or the venue's rules in a file of their own, point to that file from the brief and copy nothing out of it. When a brief or profile already exists, start from it. Ask only about what is missing, vague, or contradicted by the draft.
 
 ## Read first
 
 Before your first question, read what is already there. That means the draft, any notes or outline files, the bibliography, any study materials, the head of each data file, the brief, the profile and `.scholark/notes.md`. Scan with the file tools, which list, search and read without asking. Use a shell command only for what the file tools cannot do. Never ask what the files already answer. If the draft states the research question, put it to the author as your recommended answer and ask whether it still holds.
+
+Read your two rule files in the same scan, each in full. `<SKILL_BASE_DIR>/../../references/paper/ground-rules.md` holds the rules for terms, claims, citations, numbers and rigour that every step follows. `<SKILL_BASE_DIR>/../../references/paper/drafting.md` holds the rules for writing paper text and handling literature. With both read, no question of yours offers a step they rule out.
 
 For a data file, read enough to know what it holds (its columns, its size, how it is named) and whether the draft reports numbers that come from it. You never analyse it here. That is the work of the `data-analysis` skill.
 
@@ -49,11 +51,11 @@ Record the stage under Status in the brief, with what exists and what does not, 
 
 Do this housekeeping once per paper folder, before you write anything there.
 
-**Keep Scholark out of the author's git.** The paper folder is often a clone of an Overleaf project, and whatever git tracks there reaches every co-author. Use `.git/info/exclude`, which stays local to the clone. Never edit `.gitignore` for this, since `.gitignore` is itself a tracked file. Check each path below with `git check-ignore -q <path>`, and append to `.git/info/exclude` only the lines that are missing. Write a folder with its closing slash in the check, as in `git check-ignore -q .scholark/`, since git answers wrongly for a folder that does not exist yet when the slash is missing. The line you append is the same path with a slash in front.
+**Keep Scholark out of the author's git.** The paper folder is often a clone of an Overleaf project, and whatever git tracks there reaches every co-author. Use `.git/info/exclude`, which stays local to the clone. Never edit `.gitignore` for this, since `.gitignore` is itself a tracked file. Check each path below with `git check-ignore -q <path>`, and append to `.git/info/exclude` only the lines that are missing. Write a folder with its closing slash in the check, as in `git check-ignore -q .scholark/`, since git answers wrongly for a folder that does not exist yet when the slash is missing. Check a symbolic link without the slash, since git stops with an error on the slash form. Exit status 1 means the path is not ignored, and any other failure is an error on which you add nothing. The line you append is the same path with a slash in front.
 
-- `.scholark/` (the line `/.scholark/`), always.
+- `.scholark/` and `.scholark-1/` (the lines `/.scholark/` and `/.scholark-1/`), always.
 - `CLAUDE.md` (the line `/CLAUDE.md`), when you create that file.
-- `analysis/`, `data/` and `context/` (the lines `/analysis/`, `/data/` and `/context/`), when `git remote -v` names overleaf.com. When the analysis already lives in a folder of another name, use that name.
+- `analysis/`, `data/` and `context/` (the lines `/analysis/`, `/data/` and `/context/`), when `git remote -v` names overleaf.com. Add a line for a folder that exists, and add the others when a step creates them. When the analysis already lives in a folder of another name, use that name.
 
 In any other repository the author decides whether the analysis is committed. Ask once, and record the answer under Decisions made. Tell the author which lines you added.
 
@@ -71,10 +73,6 @@ Claude Code may ask the author to allow the edit to `.git/info/exclude` and each
 
 Add them once. When the lines are already there, leave the file alone. When `CLAUDE.md` exists and git tracks it (`git ls-files --error-unmatch CLAUDE.md` succeeds), ask the author before you add anything to it. Claude Code then loads the brief and the profile in every session and for every helper in this folder.
 
-## Ground rules
-
-Before any work on the paper, read `<SKILL_BASE_DIR>/../../references/paper/ground-rules.md` in full. It holds the rules for terms, claims, citations, numbers and rigour that every step follows.
-
 ## How you interview
 
 When there is no author profile, offer the author interview first, and never force it. Then the stage picks the interview.
@@ -87,10 +85,11 @@ Each interview has its own file, `<SKILL_BASE_DIR>/interviews/<name>.md`, with `
 
 You work in rounds.
 
-1. Each round asks every question that can be answered right now. Leave out questions that depend on an answer you do not have yet. Those come in a later round.
-2. Number the questions. Under each one, give your own recommended answer, worded so that a plain "yes" accepts it. Base the recommendation on the folder and on what the author has told you. When you have no basis for one, give your best guess and say it is a guess.
-3. Tell the author they can reply by number, for example "1 yes, 2 no, it is a field study, 3 yes".
-4. Read the answers, then open the next round with what they made possible. Start each round with one line saying what is now settled.
+1. Each round asks at most six questions, the ones whose answers change the most among those that can be answered right now. Leave out questions that depend on an answer you do not have yet. Those come in a later round.
+2. Below the questions, list the smaller points as defaults, one line each, which you take unless the author objects.
+3. Number the questions. Under each one, give your own recommended answer, worded so that a plain "yes" accepts it. Base the recommendation on the folder and on what the author has told you. When you have no basis for one, give your best guess and say it is a guess.
+4. Tell the author they can reply by number, for example "1 yes, 2 no, it is a field study, 3 yes".
+5. Read the answers, then open the next round with what they made possible. Start each round with one line saying what is now settled.
 
 Push back on vague answers. "It improves the user experience" is still too vague to count as a claim. Ask what was measured, against what, and how large the difference was. Show the author what a sharper answer would look like and recommend one. When two answers contradict each other, quote both and ask which stands.
 
@@ -136,7 +135,11 @@ The results wait for the analysis. At Data, the plan starts with `data-analysis`
 
 Take small steps with a young paper. When the paper has little or no text, the plan builds the skeleton and drafts one section, so the author can judge the direction and the voice before more is written. Say which sections the plan writes.
 
-Order the steps so each one has what it needs. The skeleton comes before any section, the literature for a section is mapped before that section is drafted, and the analysis finishes before the results are written.
+Order the steps so each one has what it needs. The skeleton comes before any section, the literature for a section is mapped before that section is drafted, and the analysis finishes before the results are written. The citation audit comes after the last step that writes or tightens text, and the review comes after the audit.
+
+When the venue sets a hard page or word limit, ask in the plan which material goes first if the text runs long, and give your recommended order. Make the first step a test build of the venue's template with a page of the kind of text this paper carries, so each section's length budget rests on a measured count of words per page.
+
+When the plan holds a citation audit of a draft that already cites papers, run `extract_citations.py` and then `check_coverage.py` from `<SKILL_BASE_DIR>/../citation-integrity/scripts/` now. Name in the plan each cited paper whose full text is missing, so the author can supply it before saying go.
 
 Nobody in this session can run a study or collect data. When the direction needs it, name that work under what is left out and keep it out of the steps.
 
@@ -144,7 +147,7 @@ Nobody in this session can run a study or collect data. When the direction needs
 
 When the author says go, run `git status --short`. With uncommitted changes, recommend that the author commits first, so `git diff` shows exactly what the pass did and `git restore .` takes it back. Go on when they say so. Never commit, stash, pull or push.
 
-Tell the author in one line that Claude Code asks before each edit and command unless they switch this session to accept edits, which makes a pass much smoother.
+Tell the author in one line that Claude Code asks before each edit and command unless they switch this session to accept edits, which makes a pass much smoother. Leave the line out when the session already runs without asking.
 
 ## Conducting
 
@@ -156,9 +159,10 @@ Do the work in this conversation, with the skill that fits each step. Invoke a S
 | Analysis, figures, tables | `data-analysis` (which uses the `figure-design` kit) |
 | Finding and mapping literature, bibliography entries | Scholark-1 tools under `references/paper/drafting.md` |
 | Gaps in the citations | `literature-blind-spots` |
-| Citation audit | `citation-integrity` |
+| Citation audit | `citation-integrity`, then "Auditing citations" in `references/paper/drafting.md` |
 | Skeleton, drafting, writing up results | `references/paper/drafting.md` |
-| Tightening and the AI-pattern pass | `prose-tighten` |
+| Building the PDF and fitting a page limit | "Fitting a page limit" in `references/paper/drafting.md` |
+| Tightening and the AI-pattern pass, on the author's text or text from an earlier pass | `prose-tighten` |
 | Review of the draft, the numbers, the analysis, the plots or a study design | the `paper-critic` helper, always |
 | Drilling the author on their own paper, only when the author asks for it | `paper-tutor` |
 
@@ -166,7 +170,13 @@ For a step done with `references/paper/drafting.md`, read `<SKILL_BASE_DIR>/../.
 
 A long self-contained step may go to a general helper when the conversation has grown long. Its task then names the files, the rule files by absolute path, what to change, what to leave alone and what to report. A helper cannot resolve `<SKILL_BASE_DIR>`, so resolve every path before you pass it on.
 
-Once the author has said go, a question only the author can answer goes under Open questions in the brief, and the work goes on with what does not depend on it. Review and fixes repeat at most twice. A third round needs the author's word.
+Once the author has said go, the work never waits for the author. A choice the brief and the profile let you make soundly, such as what to cut to meet a page limit, you make. Record it under Choices to confirm in the brief with what it replaced, so the author can reverse it, and add that heading to a brief that lacks it. A question only the author can answer goes under Open questions, and the work goes on with what does not depend on it.
+
+A skill you run inside a pass works for an author who is away too. Where its text says to ask the author, it applies what needs no decision and hands the rest back to you. `citation-integrity` and `prose-tighten` say how under "Inside a conductor pass". Text you drafted in this pass has already met the hard rules and the pattern list under `drafting.md`, so it needs no `prose-tighten` run.
+
+When a step after the citation audit adds a citation, or changes a sentence that cites a paper or a following sentence that describes it, run `citation-integrity` again on those keys alone before the pass ends.
+
+Review and fixes repeat at most twice. A third round needs the author's word.
 
 Never invent a result, a number or a reference. Where something is missing, leave `[[GAP: what is missing]]` in the text, and the work goes on. When the brief's Status is Idea or Design, the study has yet to run, so nothing you write may read as a finding.
 
@@ -184,12 +194,16 @@ The author may also ask for one task outside a plan. Do it the same way, with th
 
 A review always goes to the `paper-critic` agent of this plugin. It has not seen this conversation, so it reads the paper as a reviewer would, without your memory of what the text was meant to say. It changes nothing.
 
+Before you start it, bring Status, Decisions made, Choices to confirm and Open questions in the brief up to date with what the pass has done, so the critic reports nothing settled as open.
+
 Start it with the Agent tool, as the agent `scholark:paper-critic`. Its task names:
 
 - the scope (the whole draft, one section, the numbers, the analysis, the plots or the study design);
 - the paper's main file;
 - `.scholark/brief.md` and `~/.scholark/author.md`;
 - the results file, when the brief's Analysis heading names one;
+- `.scholark/sources.md` and the newest report in each folder under `.scholark/reports/`, when they exist;
+- every other file of the submission, such as an appendix, and the venue's page or word limit when it has one;
 - the absolute paths of these rule files, resolved from `<SKILL_BASE_DIR>`:
   - `<SKILL_BASE_DIR>/../paper-review/SKILL.md`
   - `<SKILL_BASE_DIR>/../../references/statistics/reporting-rules.md`
@@ -197,7 +211,7 @@ Start it with the Agent tool, as the agent `scholark:paper-critic`. Its task nam
   - `<SKILL_BASE_DIR>/../../references/writing/ai-patterns.md`
   - `<SKILL_BASE_DIR>/../../CITATION-ACCURACY.md`
 
-Read its report. Apply the fixes that need no decision from the author, each with the skill that fits it. Put the rest to the author, or under Open questions when a pass is running.
+Read its report. Apply the fixes that need no decision from the author, each with the skill that fits it. A fix the critic assigns to the author is the author's call, so put it to them when they are there. When a pass is running, make the call yourself where the brief and the profile settle it, record it under Choices to confirm, and put the rest under Open questions.
 
 ## Report
 
@@ -207,6 +221,7 @@ At the end of a pass, report to the author in this order.
 - What changed, file by file.
 - What is still weak, worst first.
 - Every gap marker left in the text, with what it needs.
+- The choices you made that the author has yet to confirm.
 - The open questions.
 - What the author has to do outside this session before the paper can go further, such as running the study.
 
@@ -224,7 +239,7 @@ Record where a pass stands too. That means its goal, what has been done, what is
 
 ## Session log
 
-Append one line to `.scholark/session-log.md` in the paper folder each time this skill is invoked, and one more when a pass ends.
+Append one line to `.scholark/session-log.md` in the paper folder each time this skill is invoked, after the housekeeping above, and one more when a pass ends.
 
 ```
 YYYY-MM-DD HH:MM:SS | conductor | one-sentence summary of what ran and what came out
