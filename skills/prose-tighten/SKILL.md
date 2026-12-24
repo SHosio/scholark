@@ -1,6 +1,6 @@
 ---
 name: prose-tighten
-description: Tighten academic prose and remove AI writing tells in a .tex or .md paper, without losing field-specific terminology. Splits long sentences, cuts fluff, fixes nominalizations, and fixes the 27 AI writing patterns. Asks before touching technical terms. Use when the user says "tighten this", "tighten the intro", "shorten this section", "make this clearer", "check writing complexity in X", "prose pass on the methods", "this paragraph is too dense", "fix the prose in section 3", "remove AI tells", "anti-AI pass", "this sounds like AI", "de-AI this", or "clean up the writing".
+description: Tighten academic prose and remove AI writing tells in a .tex or .md paper, without losing field-specific terminology. Splits long sentences, cuts fluff, fixes nominalizations, and fixes the 30 AI writing patterns, in headings and captions too. Asks before touching technical terms. Use when the user says "tighten this", "tighten the intro", "shorten this section", "make this clearer", "check writing complexity in X", "prose pass on the methods", "this paragraph is too dense", "fix the prose in section 3", "remove AI tells", "anti-AI pass", "this sounds like AI", "de-AI this", or "clean up the writing".
 ---
 
 # prose-tighten
@@ -14,7 +14,7 @@ Edit the prose of a paper in a `.tex` or `.md` file, in place, and keep every fi
 The rules live in two shared files at the root of this plugin. Claude Code gives this skill's base directory when the skill loads, and the files sit two levels above it.
 
 - `<SKILL_BASE_DIR>/../../references/writing/tightening.md` holds the tightening catalogue, the protected terms and the never-touch zones.
-- `<SKILL_BASE_DIR>/../../references/writing/ai-patterns.md` holds the six steps of a pattern pass, the hard rules and the 27 numbered patterns.
+- `<SKILL_BASE_DIR>/../../references/writing/ai-patterns.md` holds the six steps of a pattern pass, the hard rules and the 30 numbered patterns.
 
 Read both in full before every pass, including a pass that runs only one kind of work. This skill describes the flow. The two files hold the rules, and this skill never repeats or overrides them.
 
@@ -36,7 +36,7 @@ These hold on every run.
 1. **Never invent Flesch numbers.** Flesch numbers come from `scripts/flesch.py`, which calls `textstat`, or they are left out with a note. Never approximate them, estimate them or count syllables in your head. If the tool is missing, the diagnostic is skipped, and that is fine.
 2. **Never optimize for Flesch.** Report the score before and after as a diagnostic, and say it is never a target. Never chase a higher score, and never replace a precise term with a vaguer one to move it.
 3. **Never replace technical vocabulary without the user's confirmation.** Protected terms, as `tightening.md` defines them, are never replaced and never asked about. For any other technical term, follow Step 7.
-4. **Never touch the never-touch zones** that `tightening.md` lists for LaTeX and for markdown.
+4. **Never touch the never-touch zones** that `tightening.md` lists for LaTeX and for markdown. The one opening is the one that file gives a pattern pass for captions.
 5. **Every rewritten sentence meets the hard rules in `ai-patterns.md`**, together with any further hard rule the author's own instructions add.
 
 ## Step 1. Find the working paper
@@ -108,6 +108,14 @@ Read the prose in scope with the never-touch zones of `tightening.md` masked.
 
 - In a tightening pass, collect candidates from each category of the catalogue in `tightening.md`.
 - In a pattern pass, follow steps 1 to 3 of `ai-patterns.md` and collect the places where a pattern does no real work. Note each by pattern number and name.
+
+Some patterns sit outside ordinary sentences, so a pattern pass also reads three places that a tightening pass leaves alone.
+
+- **Headings.** `\section{}` down to `\subsubsection{}`, and markdown headings. Patterns 1, 13 and 30 apply. Rewrite the words of the heading as a plain noun phrase and leave its `\label{}` as it is. The paper's title stays as it is. In markdown, search the paper for links to the old heading and point them at the new one.
+- **Bold paragraph labels.** `\paragraph{Measurement.}`, `\textbf{Measurement.}` or `**Measurement.**` at the start of a paragraph. Pattern 13 applies to each label, and pattern 29 applies when a run of paragraphs each carries one. For pattern 29, remove the labels and, where a paragraph then no longer says what it is about, name the topic in its first sentence. Leave the paragraphs where they are, without merging or reordering them. Keep the labels when the author's instructions or the venue's template ask for them, and keep a `\label{}` that sat on a `\paragraph{}`.
+- **Captions.** `tightening.md` opens them to a pattern pass for the hard rules and for patterns 28 and 30 only. Change only the sentences that have a tic.
+
+A fix never adds a fact and never drops a claim. When the two halves of a verbless pair have no relation stated in the text around them ("Three reviews, four weeks."), cut the fragment if the text around it already says the same, and otherwise write the plainest sentence that joins them and list it under uncertain calls in the report. When the denied half of an antithesis is a real claim of the paper ("the gain is not about the interface"), the claim stays. State it as a finding of its own, away from the sentence it was set against, so the pair does not return as two sentences, and list the rewrite under uncertain calls.
 
 ## Step 7. Triage terminology
 

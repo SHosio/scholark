@@ -63,12 +63,12 @@ Mask these before looking for candidates. A sentence that contains one can still
 - **Math.** `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and the `equation`, `align`, `eqnarray` and `gather` environments
 - **Code and verbatim.** The `verbatim`, `lstlisting` and `minted` environments, and `\verb||`
 - **Quoted speech.** ``` ``...'' ```
-- **Figure and table captions.** The contents of `\caption{}`
+- **Figure and table captions.** The contents of `\caption{}`. A tightening pass never edits them. A pattern pass edits a caption only for the hard rules and for patterns 28 and 30 of `ai-patterns.md`, changes only the sentences that have a tic, and every number, reference and piece of math in it passes through unchanged.
 - **Comments.** Anything after an unescaped `%`
 - **Custom commands.** Leave `\customcmd{...}` whole and never edit inside it
 - **Disabled includes.** Anything inside `\iffalse...\fi`, and commented-out `\input{}` lines
 
-Plain prose between paragraphs is in scope, and so are the words inside display wrappers such as `\emph{}`, `\textbf{}` and `\textit{}`.
+Plain prose between paragraphs is in scope, and so are the words inside display wrappers such as `\emph{}`, `\textbf{}` and `\textit{}`. The words of a heading (`\section{}` down to `\paragraph{}`) are in scope for a pattern pass and closed to a tightening pass.
 
 ### Markdown
 
@@ -81,7 +81,7 @@ Plain prose between paragraphs is in scope, and so are the words inside display 
 - **HTML comments.** Anything between `<!--` and `-->`
 - **Front matter.** The YAML block between `---` lines at the top of the file
 
-Plain prose and list items are in scope, and so are the words inside emphasis (`*...*`, `**...**`, `_..._`) and the visible text of a link.
+Plain prose and list items are in scope, and so are the words inside emphasis (`*...*`, `**...**`, `_..._`) and the visible text of a link. The words of a heading are in scope for a pattern pass and closed to a tightening pass. A caption (the line under a figure or table) follows the LaTeX rule for captions above.
 
 ## The Flesch score
 

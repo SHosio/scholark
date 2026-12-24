@@ -135,7 +135,7 @@ If you ask Claude to read your draft, it will naturally calibrate to your voice.
 
 For mechanical prose tightening (splitting long sentences, cutting fluff, fixing nominalizations) or removing AI writing tells, use the `prose-tighten` skill. It works on `.tex` and `.md` and leaves field-specific terminology alone, asking you when uncertain.
 
-The plugin's writing rules live in `references/writing/`. `tightening.md` holds the tightening catalogue, and `ai-patterns.md` holds the AI-pattern pass and its 27 patterns. They set three default hard rules (no em-dashes, no antithesis, no explanatory colons). Your own instructions, for example a line in your project's `CLAUDE.md`, can relax them.
+The plugin's writing rules live in `references/writing/`. `tightening.md` holds the tightening catalogue, and `ai-patterns.md` holds the AI-pattern pass and its 30 patterns. They set three default hard rules (no em-dashes, no antithesis, no explanatory colons). Your own instructions, for example a line in your project's `CLAUDE.md`, can relax them. The pattern list is the author's own taste, shipped whole. If a pattern does not suit you (pattern 29 removes bold labels at the start of paragraphs, for one), say so in your instructions or edit the file.
 
 Want more control? Edit `CLAUDE.md` with as much or as little style guidance as you like, or add another writing skill to the plugin yourself. In Claude Code, everything is a markdown file you own.
 
