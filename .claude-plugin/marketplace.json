@@ -1,6 +1,6 @@
 {
   "name": "scholark",
-  "description": "Research intelligence for HCI researchers. A conductor for the whole paper, research brainstorming, study design, analysis planning, data analysis, study validation, literature blind spots, paper review, figure design, prose tightening, citation integrity, and a Socratic tutor for your own paper",
+  "description": "Research intelligence for HCI researchers. A conductor for the whole paper, research brainstorming, study design, analysis planning, data analysis, study validation, literature blind spots, paper review, figure design, prose tightening, citation integrity, a Socratic tutor for your own paper, and a visual explainer of it",
   "owner": {
     "name": "Simo Hosio",
     "url": "https://github.com/SHosio"
@@ -9,7 +9,7 @@
     {
       "name": "scholark",
       "source": "./",
-      "description": "Research intelligence suite for HCI researchers. A conductor that interviews you, keeps a brief for each paper and leads the work, plus research brainstorming, study design, analysis planning with real power calculations, data analysis in reproducible notebooks, study validation, literature blind spots, paper review, figure design, prose tightening and AI-pattern removal, citation integrity auditing, and a Socratic tutor that drills you on your own paper until you can defend it",
+      "description": "Research intelligence suite for HCI researchers. A conductor that interviews you, keeps a brief for each paper and leads the work, plus research brainstorming, study design, analysis planning with real power calculations, data analysis in reproducible notebooks, study validation, literature blind spots, paper review, figure design, prose tightening and AI-pattern removal, citation integrity auditing, a Socratic tutor that drills you on your own paper until you can defend it, and a visual explainer that builds you a page to study your own paper from",
       "category": "productivity"
     }
   ]

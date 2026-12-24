@@ -1,6 +1,6 @@
 ---
 name: paper-tutor
-description: Drill an author on their own manuscript with Socratic questions, one at a time, until they can discuss and defend the paper. Maps the paper's areas, checks every answer against the manuscript, and ends with a mock defence. Use when the user says "quiz me on my paper", "drill me on this paper", "tutor me on my paper", "do I understand my own paper", "help me understand my paper", "prepare me to defend this paper", "can I defend this paper", or "question me like a reviewer". Not for a one-off question about the paper, and not for a review of it.
+description: Drill an author on their own manuscript with Socratic questions, one at a time, until they can discuss and defend the paper. Maps the paper's areas, checks every answer against the manuscript, and ends with a mock defence. Use when the user says "quiz me on my paper", "drill me on this paper", "tutor me on my paper", "do I understand my own paper", "prepare me to defend this paper", "can I defend this paper", or "question me like a reviewer". Not for a one-off question about the paper, not for a review of it, and not for an explanation of it, which is `paper-explainer`.
 ---
 
 # paper-tutor
@@ -60,11 +60,25 @@ method and design        [░░░░░░░░░░]  cannot explain yet
 -------------------------------------------------------------------
 ```
 
+## The study page
+
+You ask and never explain, so an author who is lost in an area needs something to study. The `paper-explainer` skill builds it. It reads your state file and writes one HTML page on the areas the author cannot explain yet, aimed at what they got wrong.
+
+Offer the page in one line at three points, and nowhere else.
+
+- With the map after the diagnostic, when an area stands at "cannot explain yet".
+- When the author stops with an area still there.
+- After a mock defence that did not pass.
+
+The author may also ask for it at any time ("explain that area to me", "make me the study page"). When they want it, bring the state file up to date, then run `scholark:paper-explainer`. The page covers the area the author named, or every weak area when they named none. Give the author the path it reports and tell them to say when they are ready for the questions to go on.
+
+Reading the page counts as being told the answer. It raises no state. When the questions go on, start with an area the page did not cover, or with one question elsewhere when it covered them all, and come to the areas of the page after that.
+
 ## Diagnostic
 
 Tell the author you will first ask a few questions to see where they stand. Ask three to five, one at a time, spread over the areas and running from easy to hard. Teach nothing and correct nothing until the diagnostic is done.
 
-Then place the areas. An area the author answered correctly and in specifics starts at "can explain". Every other area, probed or unprobed, starts at "cannot explain yet". The diagnostic never places an area at "can defend". Show the map, propose where to start, and let the author choose another area.
+Then place the areas. An area the author answered correctly and in specifics starts at "can explain". Every other area, probed or unprobed, starts at "cannot explain yet". The diagnostic never places an area at "can defend". Show the map, propose where to start, and let the author choose another area. Offer the study page here when an area calls for it.
 
 ## The loop
 
@@ -132,13 +146,13 @@ Target: can defend
 - <area>: <state>
 
 ## Covered
-One line per idea tested, with how it went.
+One line per idea tested, with what you asked, what the author answered in a few of their own words, and whether it held.
 
 ## Misconceptions cleared
 One line each.
 
 ## Still shaky
-One line each, with the manuscript section to reread.
+One line for every idea that failed its last check, saying what the author got wrong or could not say, with the manuscript section to reread.
 ```
 
 **Before the first write to `.scholark/`** in a git repository, run `git check-ignore -q .scholark/`. When git does not ignore the folder yet, append the line `/.scholark/` to `.git/info/exclude` and tell the author. Never edit `.gitignore` for this, since it is a tracked file that reaches co-authors. When that write is refused, give the author the line to add by hand and go on.

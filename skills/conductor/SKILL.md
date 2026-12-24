@@ -165,6 +165,7 @@ Do the work in this conversation, with the skill that fits each step. Invoke a S
 | Tightening and the AI-pattern pass, on the author's text or text from an earlier pass | `prose-tighten` |
 | Review of the draft, the numbers, the analysis, the plots or a study design | the `paper-critic` helper, always |
 | Drilling the author on their own paper, only when the author asks for it | `paper-tutor` |
+| A page that explains the paper to the author, when the author asks for it | `paper-explainer` |
 
 For a step done with `references/paper/drafting.md`, read `<SKILL_BASE_DIR>/../../references/paper/drafting.md` in full before the step.
 
@@ -189,6 +190,8 @@ When a step fails, try it again once if the cause looks passing. Otherwise move 
 The author may also ask for one task outside a plan. Do it the same way, with the skill the table names.
 
 `paper-tutor` runs only when the author asks to be drilled or quizzed on the paper. Never put it in a plan, and never suggest it as a next step.
+
+`paper-explainer` runs when the author asks to have the paper explained. Never put it in a plan. After a pass that drafted or rewrote whole sections, you may name it once at the end of your report, in one line, as the way to study what the paper now says.
 
 ## Review
 

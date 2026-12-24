@@ -135,3 +135,7 @@ One file, `.scholark/paper-tutor.md`, holds the map, the date, what has been cov
 ## Check before it ships
 
 A dry run on a sample manuscript, with a helper playing an author who gives vague and wrong answers. The tutor passes when it keeps to one question per message, never gives away an answer, never asks for an exact number, and writes nothing but its own state file and the log line.
+
+## Changed 2026-12-24
+
+The tutor still asks and never explains. It now offers a study page built by the new `paper-explainer` skill at three points (with the map after the diagnostic, when the author stops with an area at "cannot explain yet", and after a failed mock defence), and on request. The page never comes before the diagnostic, since the diagnostic has to show what the author knows unaided. Reading the page counts as being told the answer, so it raises no state. The state file's "Covered" and "Still shaky" lines now record what the author answered, because the explainer builds the page from them. The phrase "help me understand my paper" moved to `paper-explainer`.
